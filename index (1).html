@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Summer's Strong Bites - Meal Planner Prototype</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --card: #ffffff;
+      --accent: #c45c26; /* terracotta */
+      --olive: #5c6b4a;
+      --sand: #e8dcc8;
+      --text: #2f2a26;
+      --muted: #6b635c;
+      --border: #e5ddd4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 1.5rem;
+      line-height: 1.6;
+    }
+    header { text-align: center; margin-bottom: 2rem; }
+    h1 { color: var(--accent); margin: 0 0 0.25rem; font-weight: 500; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; }
+    .access-banner {
+      background: linear-gradient(135deg, var(--sand), #f5efe6);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.5rem;
+      margin: 0 auto 2rem;
+      max-width: 720px;
+      text-align: center;
+    }
+    .access-banner h3 { margin: 0 0 0.5rem; color: var(--olive); font-weight: 500; }
+    .tier { display: inline-block; margin: 0.5rem; padding: 0.5rem 1rem; border-radius: 999px; font-size: 0.85rem; }
+    .tier.free { background: #fff; border: 1px solid var(--border); }
+    .tier.paid { background: var(--accent); color: white; }
+    .tier.premium { background: var(--olive); color: white; }
+    .menu-select, .holiday-select, .category-select { margin: 1.25rem 0; text-align: center; }
+    select, button {
+      padding: 0.65rem 1.1rem;
+      font-size: 1rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--text);
+    }
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin-left: 0.5rem;
+    }
+    button:hover { opacity: 0.92; }
+    .section {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 1.25rem 1.5rem;
+      margin: 1.25rem 0;
+      box-shadow: 0 1px 4px rgba(47, 42, 38, 0.06);
+      border: 1px solid var(--border);
+    }
+    h2 { margin-top: 0; color: var(--olive); font-size: 1.25rem; font-weight: 500; }
+    .recipe-list { display: grid; gap: 0.85rem; }
+    .recipe-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      cursor: pointer;
+      background: #fff;
+    }
+    .recipe-thumb { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; background: var(--sand); flex-shrink: 0; }
+    .recipe-card:hover { background: #fdfbf8; }
+    .recipe-detail { margin-top: 1rem; padding: 1rem; background: #fdfbf8; border-radius: 10px; display: none; border: 1px solid var(--border); }
+    .recipe-detail.active { display: block; }
+    .recipe-detail img { max-width: 100%; border-radius: 10px; margin-bottom: 0.5rem; }
+    .recipe-card label { flex: 1; cursor: pointer; }
+    .grocery { columns: 2; column-gap: 1.5rem; }
+    @media (max-width: 600px) { .grocery { columns: 1; } }
+    .aisle { break-inside: avoid; margin-bottom: 1rem; }
+    .aisle h3 { margin: 0 0 0.4rem; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--olive); }
+    ul { margin: 0; padding-left: 1.2rem; }
+    .prep { background: #fdfbf8; border-left: 4px solid var(--accent); padding: 0.85rem; border-radius: 0 8px 8px 0; }
+    .note { font-size: 0.85rem; color: var(--muted); margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <header style="position:relative; padding:1rem 0 2rem;">
+    <img src="images/olive.jpg" alt="Olive tree" style="position:absolute; top:0; left:1rem; width:80px; opacity:0.55; pointer-events:none;">
+    <img src="images/olive.jpg" alt="Olive tree" style="position:absolute; top:0; right:1rem; width:80px; opacity:0.55; transform:scaleX(-1); pointer-events:none;">
+    <h1>Summer's Strong Bites</h1>
+    <p class="subtitle">Keto & Carnivore Meal Planner · A Sustainable Lifestyle</p>
+  </header>
+
+  <div class="section" style="display:flex; align-items:center; gap:1.5rem; flex-wrap:wrap; max-width:720px; margin:0 auto 2rem;">
+    <img src="images/summer.jpg" alt="Summer" style="width:140px; height:140px; object-fit:cover; border-radius:50%; border:3px solid var(--sand);">
+    <div>
+      <h3 style="margin:0 0 0.4rem; color:var(--olive);">Hi, I’m Summer</h3>
+      <p style="margin:0; font-size:0.95rem; color:var(--muted);">I created this planner to make keto and carnivore eating simple and sustainable — a lifestyle, not a temporary diet. Start with the free recipes, then unlock the full library and the 16-week Full Reset when you’re ready.</p>
+    </div>
+  </div>
+
+  <div class="access-banner">
+    <h3>Free Version • Unlock the full lifestyle plan</h3>
+    <p style="margin:0.4rem 0 1rem; font-size:0.95rem; color:var(--muted);">Build up to 1 week of meals free at a time — grocery list, meal prep, and meal plan. Plenty of recipes to choose from. All Dirty Carnivore recipes are also keto-friendly.<br><br>
+    Upgrade to Paid to unlock the full Library. Premium saves your plans digitally and gives the full 16 week reset.</p>
+    <div style="margin-top:0.75rem;">
+      <a href="https://stan.store/SummersStrongBites/p/full-recipe-library--unlimited-weekly-plans" target="_blank" style="display:inline-block; background:var(--accent); color:white; padding:0.65rem 1.4rem; border-radius:999px; text-decoration:none; margin:0.3rem; font-weight:500;">Upgrade to Paid</a>
+      <a href="https://stan.store/SummersStrongBites/p/complete-lifestyle-plan--16week-full-reset" target="_blank" style="display:inline-block; background:var(--olive); color:white; padding:0.65rem 1.4rem; border-radius:999px; text-decoration:none; margin:0.3rem; font-weight:500;">Upgrade to Premium</a>
+    </div>
+  </div>
+
+  <div class="menu-select">
+    <label>Menu: </label>
+    <select id="menuSelect">
+      <option value="holiday">Keto Holiday Meal Plan</option>
+      <option value="keto">Keto Meal Plan (2025) — by category</option>
+      <option value="carnivore">Dirty Carnivore Meal Plan — by category</option>
+    </select>
+  </div>
+
+  <div class="holiday-select" id="holidaySelectContainer" style="display:none;">
+    <label>Holiday: </label>
+    <select id="holidaySelect"></select>
+  </div>
+
+  <div class="category-select" id="categorySelectContainer" style="display:none;">
+    <label>Category: </label>
+    <select id="categorySelect">
+      <option value="mains">Main Dishes</option>
+      <option value="sides">Sides</option>
+      <option value="desserts">Desserts</option>
+      <option value="all">All Categories</option>
+    </select>
+  </div>
+
+  <div class="section" id="allergySection">
+    <h2>Food Allergies / Restrictions</h2>
+    <p>Select any that apply. Grocery list will flag items and suggest common swaps (recipes stay mostly the same for now; full AI rewrite coming later).</p>
+    <label><input type="checkbox" value="dairy"> Dairy</label>
+    <label><input type="checkbox" value="nuts"> Nuts (almond, pecan, etc.)</label>
+    <label><input type="checkbox" value="soy"> Soy</label>
+    <label><input type="checkbox" value="eggs"> Eggs</label>
+    <label><input type="checkbox" value="gluten"> Gluten (already mostly free)</label>
+  </div>
+
+  <div class="section" id="budgetSection">
+    <h2>Weekly Budget & Portions</h2>
+    <div style="display:flex; gap:1.5rem; flex-wrap:wrap; align-items:center;">
+      <label>Max budget for this shopping trip: $ 
+        <input type="number" id="budgetInput" value="100" min="0" step="10" style="width:80px; padding:0.4rem;">
+      </label>
+    </div>
+    <p style="font-size:0.85rem; color:#666; margin-top:0.3rem;">
+      For each recipe you select, set how many people you're feeding and whether you want leftovers. 
+      The grocery list scales automatically. Uncheck items you already have. Prices are rough estimates.
+    </p>
+  </div>
+
+  <div class="section">
+    <h2>Select Meals</h2>
+    <p>Choose the holiday first, then pick the meals you want. Grocery list and prep notes update automatically.</p>
+    <div id="recipeList" class="recipe-list"></div>
+    <button onclick="generatePlan()">Generate Grocery List & Prep Plan</button>
+    <button onclick="saveWeek()" style="background:#2c7a4f; margin-left:0.5rem;">Save This Week’s Plan</button>
+    <button onclick="startNewWeek()" style="background:#666; margin-left:0.5rem;">Start New Week</button>
+  </div>
+
+  <div class="section" id="myWeekSection">
+    <h2>My Week</h2>
+    <p>Loading saved plan…</p>
+  </div>
+
+  <div class="section" id="weekViewSection" style="display:none;">
+    <h2>This Week’s Plan</h2>
+    <div style="margin-bottom:1rem;">
+      <label>Week starts on: 
+        <select id="weekStartDay">
+          <option value="0">Sunday</option>
+          <option value="1" selected>Monday</option>
+          <option value="2">Tuesday</option>
+          <option value="3">Wednesday</option>
+          <option value="4">Thursday</option>
+          <option value="5">Friday</option>
+          <option value="6">Saturday</option>
+        </select>
+      </label>
+      <button onclick="renderWeekView()" style="margin-left:0.5rem;">Update Week View</button>
+    </div>
+    <div id="weekDays"></div>
+    <p class="note">Assign meals to days. Days with leftovers are noted automatically. Prep notes help you prepare the day before a cook day.<br><br>
+    Free users: print this week or <a href="https://stan.store/SummersStrongBites/p/complete-lifestyle-plan--16week-full-reset" target="_blank" style="color:var(--olive); font-weight:500;">upgrade to Premium</a> to save it digitally and unlock unlimited weeks.</p>
+  </div>
+
+  <div id="output"></div>
+
+  <p class="note">Minimalistic Mediterranean-style prototype. Free preview shows the core experience; paid tiers unlock the full recipe library, unlimited week planning, and the 16-week Full Reset cycle.</p>
+
+  <script>
+    // Structured data from Keto Holiday Meal Plan, organized by holiday (more complete ingredients)
+    const menus = {
+      holiday: {
+        name: "Keto Holiday",
+        type: "holiday",
+        holidays: {
+          easter: {
+            name: "Easter",
+            recipes: [
+              { id: "ham", name: "Apricot Bourbon Glazed Ham", ingredients: [{aisle:"Meat", item:"Bone-in fully cooked ham (10 lb)", qty:"1"}, {aisle:"Jelly / Baking", item:"Sugar-free apricot jam", qty:"1.5 cups"}, {aisle:"Mexican / Soups", item:"Chicken broth", qty:"1.5 cups"}, {aisle:"Amazon / Extracts", item:"Bourbon extract", qty:"1-2 tbsp"}, {aisle:"Produce", item:"Lemon juice", qty:"1/4 cup"}, {aisle:"Spices", item:"Black pepper", qty:"1/2 tsp"}], prep:"Roast and glaze on serving day. Keep some glaze for sides/buns.", instructions: "1. Preheat oven to 375°F. Wrap ham in parchment-lined foil (cut-side down). Bake 1 hour.\n2. Simmer jam and broth until reduced by half and thickened. Stir in extract, lemon juice, and pepper. Reserve some for serving.\n3. Increase oven to 425°F. Unwrap, score fat in diamond pattern, bake 15 min.\n4. Brush with glaze and bake 45-60 min, brushing every 15 min, until 145°F internal. Rest 30 min before carving." },
+              { id: "brussels", name: "Crispy Smashed Brussels Sprouts", ingredients: [{aisle:"Produce", item:"Brussels sprouts", qty:"2 lbs"}, {aisle:"Oils", item:"Olive or avocado oil", qty:"4 tbsp"}, {aisle:"Produce", item:"Garlic (minced cube)", qty:"1"}, {aisle:"Meat / Cheese", item:"Grated Parmesan", qty:"1/2 cup"}, {aisle:"Spices", item:"Salt & pepper", qty:"to taste"}], prep:"Cook while ham is resting.", instructions: "1. Boil sprouts in salted water 8–10 min until fork-tender. Drain and pat dry.\n2. Smash on a sheet pan to about 1/2 inch thick.\n3. Drizzle with oil, garlic, salt, pepper, and Parmesan.\n4. Roast at 425°F for 15–20 min, flipping halfway, until edges are dark and crispy." },
+              { id: "shortcake", name: "Bunny Tails Strawberry Shortcake", ingredients: [{aisle:"Bulk / Baking", item:"Almond flour", qty:"2 cups"}, {aisle:"Bulk", item:"Keto sweetener", qty:"1/4 cup + 2 tbsp"}, {aisle:"Bulk / Baking", item:"Baking powder", qty:"2 tsp"}, {aisle:"Dairy", item:"Eggs", qty:"2"}, {aisle:"Dairy", item:"Butter (melted)", qty:"1/4 cup"}, {aisle:"Spices", item:"Vanilla extract", qty:"1 tsp"}, {aisle:"Bulk", item:"Unsweetened shredded coconut", qty:"1 cup"}, {aisle:"Produce", item:"Fresh strawberries", qty:"1 lb"}, {aisle:"Dairy", item:"Heavy whipping cream", qty:"1 cup"}], prep:"Bake shortcakes and toast coconut ahead.", instructions: "1. Preheat to 350°F. Mix cake ingredients, scoop into 6 mounds, bake 15–18 min.\n2. Toast coconut in a dry skillet 2–3 min.\n3. Toss strawberries with sweetener.\n4. Whip cream with sweetener to stiff peaks.\n5. Assemble cakes with berries and cream, then coat with toasted coconut." },
+              { id: "tunacado", name: "Tunacado Sandwich", ingredients: [{aisle:"Canned", item:"Canned tuna", qty:"15 oz"}, {aisle:"Condiments", item:"Mayonnaise", qty:"3/4 cup"}, {aisle:"Produce", item:"Lemon juice", qty:"1 tbsp"}, {aisle:"Condiments", item:"Yellow mustard", qty:"1 tbsp"}, {aisle:"Produce", item:"Green onion", qty:"1/2 small"}, {aisle:"Produce", item:"Cilantro", qty:"1/4 cup"}, {aisle:"Dairy", item:"Plain yogurt", qty:"2 tbsp"}, {aisle:"Condiments", item:"Honey or keto sweetener", qty:"1 tbsp"}, {aisle:"Produce", item:"Lime", qty:"1/2"}, {aisle:"Spices", item:"Cayenne pepper", qty:"3 tsp"}, {aisle:"Canned", item:"Tomato paste", qty:"1 tbsp"}, {aisle:"Produce", item:"Avocado", qty:"1"}, {aisle:"Produce", item:"Tomato", qty:"1"}, {aisle:"Chips / Bakery", item:"Low-carb flatbread", qty:"as needed"}], prep:"Make filling and sauce ahead.", instructions: "1. Mix drained tuna with mayo, lemon juice, mustard, onion, cilantro, salt, and pepper.\n2. Mix spicy sauce: mayo, yogurt, sweetener, lime juice, cayenne, tomato paste.\n3. Toast flatbread. Assemble with avocado, tomato, and optional dill." },
+              { id: "stuffed", name: "Stuffed Strawberries", ingredients: [{aisle:"Produce", item:"Strawberries", qty:"as needed"}, {aisle:"Dairy", item:"Cream cheese", qty:"as needed"}, {aisle:"Bulk", item:"Vanilla protein powder", qty:"as needed"}, {aisle:"Dairy", item:"Fairlife milk", qty:"as needed"}, {aisle:"Chips / Bakery", item:"Low-carb chocolate chips", qty:"as needed"}], prep:"Can be made ahead and refrigerated.", instructions: "1. Halve strawberries.\n2. Mix cream cheese, protein powder, and milk.\n3. Spoon into strawberries.\n4. Drizzle with melted chocolate chips.\n5. Refrigerate 30 minutes." },
+              { id: "salad", name: "Strawberry Pecan Poppy Seed Chicken Salad", ingredients: [{aisle:"Meat", item:"Chicken tenders", qty:"3 lbs"}, {aisle:"Produce", item:"Celery", qty:"4 stalks"}, {aisle:"Produce", item:"Green onion", qty:"2"}, {aisle:"Produce", item:"Strawberries", qty:"10-12 large"}, {aisle:"Nuts", item:"Chopped pecans", qty:"2/3 cup"}, {aisle:"Dairy", item:"Plain Greek yogurt", qty:"4 Tbsp"}, {aisle:"Condiments", item:"Mustard", qty:"2 tsp"}, {aisle:"Produce", item:"Lemon juice", qty:"2 tsp"}, {aisle:"Bulk", item:"Poppy seeds", qty:"2 Tbsp"}, {aisle:"Spices", item:"Pepper", qty:"1 tsp"}, {aisle:"Produce", item:"Butter lettuce", qty:"for serving"}], prep:"Cook and shred chicken ahead. Mix salad, add strawberries when serving.", instructions: "Mix all ingredients except strawberries. Add strawberries when serving. Serve on lettuce or with low-carb crackers." },
+              { id: "crackers", name: "Almond Flour Crackers", ingredients: [{aisle:"Bulk / Baking", item:"Superfine blanched almond flour", qty:"2 cups"}, {aisle:"Dairy", item:"Egg", qty:"1"}, {aisle:"Spices", item:"Sea salt", qty:"1/2 tsp"}, {aisle:"Spices", item:"Garlic powder", qty:"1/2 tsp"}, {aisle:"Spices", item:"Onion powder", qty:"1/2 tsp"}, {aisle:"Spices", item:"Dried rosemary or thyme", qty:"1/2 tsp"}, {aisle:"Oils", item:"Olive oil", qty:"1 tbsp"}], prep:"Bake ahead and store.", instructions: "1. Preheat to 350°F.\n2. Mix almond flour, salt, garlic powder, onion powder, herbs, egg, and oil into a dough.\n3. Roll between parchment to 1/8 inch thick.\n4. Cut into squares, bake 12–15 min until golden. Cool completely." },
+              { id: "meringue", name: "Lemon Meringue", ingredients: [{aisle:"Bulk / Baking", item:"Almond flour", qty:"1 cup"}, {aisle:"Bulk", item:"Sweetener", qty:"1 tbsp + 3/4 cup + 3/4 cup"}, {aisle:"Dairy", item:"Eggs", qty:"1 + 4 + 4"}, {aisle:"Produce", item:"Lemon juice", qty:"1/2 cup"}, {aisle:"Spices", item:"Lemon extract", qty:"1/2 tsp"}, {aisle:"Dairy", item:"Butter", qty:"1/3 cup + 4 Tbsp"}, {aisle:"Spices", item:"Cream of tartar", qty:"1/2 tsp"}], prep:"Can be made ahead.", instructions: "1. Preheat to 350°F. Mix crust ingredients, bake in pan 15 min.\n2. Whisk filling ingredients and boil until thickened. Pour over crust.\n3. Beat egg whites with cream of tartar, add sweetener, spread on top.\n4. Bake at 400°F until browned." },
+              { id: "squash", name: "Ground Beef & Spaghetti Squash", ingredients: [{aisle:"Produce", item:"Spaghetti squash", qty:"1 large"}, {aisle:"Meat", item:"Ground beef", qty:"1.5 lbs"}, {aisle:"Oils", item:"Avocado oil", qty:"2 tbsp"}, {aisle:"Spices", item:"Italian seasoning", qty:"1 tbsp"}, {aisle:"Spices", item:"Garlic powder", qty:"1 tsp"}, {aisle:"Meat / Cheese", item:"Shredded Parmesan", qty:"1/2 cup"}, {aisle:"Mexican / Soups", item:"Beef bone broth", qty:"1/2 cup"}, {aisle:"Spices", item:"Salt & pepper", qty:"to taste"}], prep:"Roast squash and brown beef; assemble just before serving.", instructions: "1. Roast squash face-down at 400°F for 40 min.\n2. Brown beef, drain, stir in seasoning, garlic powder, and broth. Simmer 5 min.\n3. Shred squash, fill with beef, top with Parmesan, bake 5 more min." },
+              { id: "carrot", name: "Carrot Cake Bunny Nest", ingredients: [{aisle:"Bulk / Baking", item:"Superfine almond flour", qty:"1 3/4 cups"}, {aisle:"Bulk", item:"Coconut flour", qty:"1/4 cup"}, {aisle:"Bulk", item:"Brown sweetener", qty:"1/2 cup"}, {aisle:"Bulk / Baking", item:"Baking powder", qty:"1 1/2 tsp"}, {aisle:"Bulk / Baking", item:"Baking soda", qty:"1/4 tsp"}, {aisle:"Spices", item:"Cinnamon", qty:"1 1/2 tsp"}, {aisle:"Spices", item:"Nutmeg", qty:"1/4 tsp"}, {aisle:"Spices", item:"Ground ginger", qty:"1/4 tsp"}, {aisle:"Spices", item:"Salt", qty:"1/4 tsp"}, {aisle:"Produce", item:"Orange zest", qty:"1 tsp"}, {aisle:"Dairy", item:"Eggs", qty:"3"}, {aisle:"Dairy", item:"Melted butter", qty:"1/3 cup"}, {aisle:"Dairy", item:"Sour cream", qty:"1/3 cup"}, {aisle:"Spices", item:"Vanilla extract", qty:"2 tsp"}, {aisle:"Produce", item:"Finely grated carrots", qty:"1 cup"}, {aisle:"Nuts", item:"Toasted pecans", qty:"1/3 cup"}, {aisle:"Dairy", item:"Cream cheese", qty:"8 oz"}, {aisle:"Dairy", item:"Butter", qty:"4 tbsp"}, {aisle:"Bulk", item:"Sweetener", qty:"3 tbsp"}, {aisle:"Spices", item:"Maple extract", qty:"1 tsp"}, {aisle:"Dairy", item:"Heavy whipping cream", qty:"3 tbsp"}], prep:"Bake cupcakes and make frosting ahead.", instructions: "1. Preheat to 350°F. Mix dry ingredients, then wet. Fold in carrots and pecans.\n2. Fill muffin liners 3/4 full, bake 22–27 min. Cool.\n3. Brown butter, beat with cream cheese, extracts, sweetener, and cream until thick.\n4. Pipe rings of frosting, sprinkle pecans, and add a chocolate egg in the center." }
+            ]
+          },
+          july: {
+            name: "4th of July / Labor Day / Memorial Day",
+            recipes: [
+              { id: "burgers", name: "Crack Burgers w/ Keto Bun", ingredients: [{aisle:"Costco / Meat", item:"Ground beef", qty:"2 lbs"}, {aisle:"Meat", item:"Cooked bacon", qty:"crumbled"}, {aisle:"Meat / Cheese", item:"Shredded sharp cheddar", qty:"1 cup + slices"}, {aisle:"Dairy", item:"Full-fat sour cream", qty:"6 tbsp"}, {aisle:"Condiments", item:"Ranch seasoning packet", qty:"4 tbsp + 2 tsp"}, {aisle:"Condiments", item:"Worcestershire sauce", qty:"2 tsp"}, {aisle:"Spices", item:"Salt & pepper", qty:"to taste"}, {aisle:"Condiments", item:"Mayo", qty:"1 cup"}, {aisle:"Condiments", item:"Pickle relish", qty:"2 tbsp"}, {aisle:"Condiments", item:"Hot sauce (Frank's)", qty:"2 tsp"}, {aisle:"Chips / Bakery", item:"Keto buns", qty:"as needed"}, {aisle:"Produce", item:"Leaf lettuce, tomato, pickles", qty:"for toppings"}], prep:"Mix patties ahead and keep chilled. Make sauce ahead.", instructions: "1. Combine patty ingredients and divide into 16 balls. Chill.\n2. Heat skillet to 400°F. Press thin and cook until edges brown.\n3. Flip, top with cheese, and melt. Toast buns and serve with sauce and toppings." },
+              { id: "chips", name: "Parsnip Chips", ingredients: [{aisle:"Produce", item:"Parsnips", qty:"as needed"}, {aisle:"Oils", item:"Olive oil", qty:"for drizzling"}, {aisle:"Spices", item:"Salt", qty:"to taste"}], prep:"Slice thin with food processor if possible.", instructions: "1. Preheat to 350°F.\n2. Slice parsnips thin, arrange on parchment, drizzle oil and salt.\n3. Bake 15 min, flip, then 5 more min until crisp." },
+              { id: "bars", name: "Blueberry Crumble Bars", ingredients: [{aisle:"Bulk / Baking", item:"Almond flour", qty:"2 cups"}, {aisle:"Bulk", item:"Hemp seeds", qty:"1/2 cup"}, {aisle:"Bulk", item:"Shredded coconut", qty:"1/2 cup"}, {aisle:"Bulk", item:"Whey protein", qty:"1/3 cup"}, {aisle:"Bulk", item:"Keto sweetener", qty:"1/3 cup + 1/4 cup"}, {aisle:"Dairy", item:"Butter", qty:"9 tbsp"}, {aisle:"Frozen", item:"Frozen blueberries", qty:"2 cups"}, {aisle:"Produce", item:"Lemon juice", qty:"1 tbsp"}, {aisle:"Spices", item:"Cornstarch", qty:"1 tsp"}, {aisle:"Spices", item:"Cinnamon", qty:"2 pinches"}, {aisle:"Nuts", item:"Sliced almonds", qty:"1/3 cup"}], prep:"Can be baked ahead and cooled.", instructions: "1. Simmer blueberries with lemon, water, sweetener, cornstarch, and cinnamon until thickened.\n2. Mix shortbread crust ingredients. Press most into a pan, top with blueberries and remaining crumble + almonds.\n3. Bake at 350°F for 30–40 min until golden. Cool completely." },
+              { id: "pulled", name: "BBQ Pulled Chicken", ingredients: [{aisle:"Meat", item:"Chicken tenders", qty:"3 lbs"}, {aisle:"Spices", item:"Smoked paprika", qty:"1/4 cup"}, {aisle:"Bulk", item:"Brown sweetener", qty:"1/4 cup"}, {aisle:"Spices", item:"Garlic powder", qty:"3 tbsp"}, {aisle:"Spices", item:"Salt", qty:"3 tbsp"}, {aisle:"Spices", item:"Onion powder", qty:"2 tbsp"}, {aisle:"Spices", item:"Black pepper", qty:"2 tbsp"}, {aisle:"Spices", item:"Dried parsley", qty:"1 tbsp"}, {aisle:"Spices", item:"Chipotle powder", qty:"1 tbsp"}, {aisle:"Condiments", item:"Sugar-free BBQ sauce", qty:"as needed"}], prep:"Marinate in rub the night before. Grill, shred, and mix with sauce.", instructions: "1. Marinate chicken in the seasoning rub overnight.\n2. Grill, shred, and mix with G Hughes sugar-free BBQ sauce." },
+              { id: "cornbread", name: "Keto Cornbread", ingredients: [{aisle:"Bulk / Baking", item:"Almond flour", qty:"1 1/2 cups"}, {aisle:"Bulk / Baking", item:"Baking powder", qty:"1 tsp"}, {aisle:"Spices", item:"Salt", qty:"1/2 tsp"}, {aisle:"Dairy", item:"Eggs", qty:"3"}, {aisle:"Dairy", item:"Butter", qty:"4 tbsp"}, {aisle:"Bulk", item:"Keto sweetener", qty:"2 tbsp"}, {aisle:"Meat / Cheese", item:"Shredded cheddar", qty:"1/2 cup"}, {aisle:"Dairy", item:"Cream cheese", qty:"2 oz"}], prep:"Bake in cast-iron skillet.", instructions: "1. Preheat skillet with butter to 375°F.\n2. Mix dry and wet ingredients, fold in cheese.\n3. Bake ~30 min. Rest 5 min before slicing." },
+              { id: "coleslaw", name: "Coleslaw", ingredients: [{aisle:"Produce", item:"Bagged coleslaw mix", qty:"1 bag"}, {aisle:"Condiments", item:"Mayo", qty:"to taste"}, {aisle:"Spices", item:"Pepper", qty:"to taste"}, {aisle:"Bulk", item:"Sweetener", qty:"to taste"}], prep:"Mix just before serving.", instructions: "Mix coleslaw mix with mayo, pepper, and sweetener. Serve on pulled chicken and cornbread." },
+              { id: "brownie", name: "Brownie Berry Bites", ingredients: [{aisle:"Chips / Bakery", item:"Boxed keto brownie mix", qty:"1"}, {aisle:"Produce", item:"Strawberries", qty:"as needed"}, {aisle:"Bulk", item:"Sweetener", qty:"to taste"}, {aisle:"Dairy", item:"Cream cheese", qty:"8 oz"}, {aisle:"Dairy", item:"Milk or heavy cream", qty:"1/3 cup"}], prep:"Bake brownies in mini muffin pan and press centers.", instructions: "1. Bake brownie mix in mini silicone pan.\n2. Press centers to form cups.\n3. Fill with sweetened cream cheese mixture and top with sliced strawberries." },
+              { id: "tuna", name: "Tuna Pasta Salad", ingredients: [{aisle:"Chips / Bakery", item:"Low-carb noodles (Liviva or Kaizen)", qty:"as needed"}, {aisle:"Canned", item:"White albacore tuna", qty:"14 oz"}, {aisle:"Produce", item:"Celery", qty:"4 ribs"}, {aisle:"Produce", item:"Green onions", qty:"5"}, {aisle:"Frozen", item:"Frozen peas", qty:"1 cup"}, {aisle:"Condiments", item:"Mayo", qty:"1 cup"}, {aisle:"Dairy", item:"Plain Greek yogurt", qty:"1 cup"}, {aisle:"Spices", item:"Dried dill", qty:"to taste"}, {aisle:"Spices", item:"Pepper", qty:"to taste"}], prep:"Cook noodles and mix; chill before serving.", instructions: "1. Cook and cut noodles.\n2. Mix with celery, onions, peas, tuna.\n3. Combine mayo, yogurt, dill, and pepper. Add half, chill 30 min, then add the rest." },
+              { id: "burnt", name: "West Virginia Burnt Ends", ingredients: [{aisle:"Meat", item:"All-beef hot dogs", qty:"2 packs"}, {aisle:"Condiments", item:"Sugar-free BBQ sauce", qty:"1/3 cup"}, {aisle:"Condiments", item:"Mustard", qty:"1/3 cup"}, {aisle:"Condiments", item:"Liquid smoke", qty:"2 tsp"}, {aisle:"Spices", item:"Paprika", qty:"1 tbsp"}, {aisle:"Spices", item:"Garlic powder", qty:"2 tsp"}, {aisle:"Spices", item:"Onion powder", qty:"2 tsp"}, {aisle:"Spices", item:"Pepper", qty:"1 tsp"}, {aisle:"Bulk", item:"Keto brown sweetener", qty:"1/4 cup"}], prep:"Toss and bake; finish under broiler.", instructions: "1. Cut hot dogs into thirds.\n2. Toss with BBQ sauce, mustard, liquid smoke, and spices.\n3. Bake at 375°F 25–30 min. Toss with brown sweetener and broil 3–5 min." },
+              { id: "peach", name: "Peach Cream Pie", ingredients: [{aisle:"Bulk / Baking", item:"Blanched almond meal", qty:"1 1/2 cups"}, {aisle:"Bulk", item:"Coconut flour", qty:"3 tbsp"}, {aisle:"Bulk", item:"Monkfruit sweetener", qty:"1/4 cup + 1/2 cup"}, {aisle:"Dairy", item:"Butter", qty:"7 tbsp"}, {aisle:"Spices", item:"Salt", qty:"1 pinch"}, {aisle:"Produce", item:"Lemon zest", qty:"1"}, {aisle:"Dairy", item:"Heavy whipping cream", qty:"2 cups"}, {aisle:"Dairy", item:"Eggs", qty:"2"}, {aisle:"Dairy", item:"Mascarpone cheese", qty:"1 cup"}, {aisle:"Produce", item:"Fresh peaches", qty:"2 cups + garnish"}, {aisle:"Spices", item:"Gelatin", qty:"1 tbsp"}, {aisle:"Spices", item:"Vanilla extract", qty:"1 tsp"}, {aisle:"Spices", item:"Peach extract", qty:"1 tsp"}], prep:"Bake crust ahead; chill filling at least 3 hours.", instructions: "1. Mix and bake crust at 350°F until golden. Cool.\n2. Cook cream filling with eggs and sweetener until thickened. Whisk in mascarpone.\n3. Puree peaches, cook with gelatin and extracts, then combine with cream filling.\n4. Pour into crust and chill until firm. Top with whipped cream and peach slices." },
+              { id: "fajitas", name: "Chevy’s Grilled Steak Fajitas (Keto)", ingredients: [{aisle:"Meat", item:"Skirt steak", qty:"2 lbs"}, {aisle:"Produce", item:"Onions and bell peppers", qty:"for grilling"}, {aisle:"Condiments", item:"Sugar-free pineapple drink packets", qty:"enough for 2 cups liquid"}, {aisle:"Condiments", item:"Soy sauce (or coconut aminos)", qty:"1 cup"}, {aisle:"Spices", item:"Ground cumin", qty:"2 tbsp"}, {aisle:"Produce", item:"Garlic", qty:"3 cloves, minced"}, {aisle:"Produce", item:"Lime juice", qty:"1/4 cup"}, {aisle:"Chips / Bakery", item:"Low-carb tortillas or lettuce wraps", qty:"as needed"}], prep:"Marinate 6–8 hours. Grill and slice against the grain. Reserve some marinade for veggies.", instructions: "1. Mix sugar-free pineapple drink packets with water to equal 2 cups liquid.\n2. Whisk pineapple liquid, soy sauce (or coconut aminos), cumin, garlic, and lime juice. Reserve ½ cup for onions and peppers.\n3. Marinate steak 6–8 hours in the fridge.\n4. Grill steak ~6 minutes total for medium, creating crosshatch marks. Slice against the grain.\n5. Serve with grilled onions and peppers, guacamole, pico, and low-carb tortillas or lettuce wraps." }
+            ]
+          },
+          halloween: {
+            name: "Halloween",
+            recipes: [
+              { id: "applebites", name: "Apple Pie Bites", ingredients: [{aisle:"Produce", item:"Granny Smith apple", qty:"1/4 small"}, {aisle:"Produce", item:"Jicama", qty:"1/4 cup"}, {aisle:"Meat / Cheese", item:"Shredded mozzarella", qty:"1 cup"}, {aisle:"Bulk / Baking", item:"Superfine almond flour", qty:"3/4 cup"}, {aisle:"Dairy", item:"Cream cheese", qty:"2 tbsp"}, {aisle:"Dairy", item:"Egg", qty:"1"}, {aisle:"Bulk / Baking", item:"Baking powder", qty:"1/2 tsp"}, {aisle:"Condiments", item:"Green apple drink packet (Sunkist)", qty:"1"}, {aisle:"Produce", item:"Lemon juice", qty:"1 tsp"}, {aisle:"Bulk", item:"Brown sweetener", qty:"1/4 cup"}, {aisle:"Spices", item:"Apple pie spice", qty:"1 tsp"}, {aisle:"Dairy", item:"Butter", qty:"3 tbsp"}, {aisle:"Nuts", item:"Chopped pecans", qty:"1/3 cup"}, {aisle:"Spices", item:"Cinnamon", qty:"for sprinkling"}], prep:"Make dough and filling ahead; assemble and bake day-of if preferred." },
+              { id: "alfredo", name: "Garlic Knot Chicken Alfredo Bake", ingredients: [{aisle:"Costco / Frozen", item:"Chicken tenders (for 2 cups shredded)", qty:"as needed"}, {aisle:"Meat", item:"Bacon", qty:"6 slices"}, {aisle:"Meat / Cheese", item:"Shredded mozzarella", qty:"2 cups + 1 cup"}, {aisle:"Meat / Cheese", item:"Grated Parmesan", qty:"1/2 cup + 1 cup"}, {aisle:"Produce", item:"Garlic", qty:"several cloves"}, {aisle:"Dairy", item:"Heavy whipping cream", qty:"1 1/2 cups"}, {aisle:"Dairy", item:"Cream cheese", qty:"3 oz + 2 oz"}, {aisle:"Dairy", item:"Butter", qty:"3 tbsp + 2 tbsp"}, {aisle:"Spices", item:"Salt, nutmeg, garlic powder, parsley", qty:"to taste"}, {aisle:"Bulk / Baking", item:"Superfine almond flour", qty:"1 1/2 cups"}, {aisle:"Bulk / Baking", item:"Baking powder", qty:"2 tsp"}, {aisle:"Dairy", item:"Eggs", qty:"2"}, {aisle:"Oils", item:"Olive oil", qty:"1 tbsp"}], prep:"Make sauce and dough components ahead; assemble and bake." }
+            ]
+          },
+          thanksgiving: {
+            name: "Thanksgiving",
+            recipes: [
+              { id: "chicken", name: "Crazy Pita Roasted Chicken", ingredients: [{aisle:"Meat", item:"Whole chicken", qty:"4-5 lbs"}, {aisle:"Oils", item:"Olive oil", qty:"2 tbsp"}, {aisle:"Produce", item:"Lemon", qty:"1"}, {aisle:"Produce", item:"Garlic", qty:"4 cloves"}, {aisle:"Spices", item:"Kosher salt", qty:"1 tsp"}, {aisle:"Spices", item:"Black pepper", qty:"1/2 tsp"}, {aisle:"Spices", item:"Ground cumin", qty:"1/2 tsp"}, {aisle:"Spices", item:"Ground coriander", qty:"1/2 tsp"}, {aisle:"Spices", item:"Paprika", qty:"1/2 tsp"}, {aisle:"Spices", item:"Turmeric", qty:"1/4 tsp"}, {aisle:"Spices", item:"Cinnamon", qty:"1/4 tsp"}, {aisle:"Spices", item:"Allspice", qty:"1/4 tsp"}, {aisle:"Spices", item:"Ground cloves", qty:"1/8 tsp"}], prep:"Marinate 1–2 hours uncovered in fridge for best skin.", instructions: "1. Mix spice rub.\n2. Pat chicken dry, stuff cavity with lemon and garlic.\n3. Rub with oil and spices. Rest in fridge.\n4. Roast (rotisserie or oven starting at 425°F then 375°F) until 165°F. Rest 10–15 min." },
+              { id: "cauli", name: "Cheesy Mashed Cauliflower", ingredients: [{aisle:"Produce", item:"Frozen or fresh cauliflower", qty:"40 oz"}, {aisle:"Produce", item:"Roasted garlic", qty:"1 head"}, {aisle:"Spices", item:"Salt", qty:"2 tsp"}, {aisle:"Dairy", item:"Heavy cream", qty:"1/2 cup (optional)"}, {aisle:"Dairy", item:"Unsalted butter", qty:"3/4 cup"}, {aisle:"Dairy", item:"Cream cheese", qty:"12 oz"}, {aisle:"Meat / Cheese", item:"Shredded asiago", qty:"1 cup"}], prep:"Roast garlic ahead. Process and bake.", instructions: "1. Roast garlic head at 400°F for 30 min.\n2. Process cauliflower, garlic, salt, cream, butter, and cream cheese until smooth.\n3. Layer with asiago and bake at 400°F for 30 min until golden." },
+              { id: "rolls", name: "Autumn Bliss Cinnamon Rolls", ingredients: [{aisle:"Meat / Cheese", item:"Shredded mozzarella", qty:"2 1/2 cups"}, {aisle:"Dairy", item:"Cream cheese", qty:"2 oz"}, {aisle:"Bulk / Baking", item:"Almond flour", qty:"1 3/4 cups"}, {aisle:"Bulk", item:"Whey protein", qty:"2 tbsp"}, {aisle:"Bulk", item:"Psyllium husk powder", qty:"1 tbsp"}, {aisle:"Bulk / Baking", item:"Baking powder", qty:"2 tsp"}, {aisle:"Dairy", item:"Egg", qty:"1"}, {aisle:"Bulk", item:"Monk fruit sweetener", qty:"1/3 cup + 1/2 cup"}, {aisle:"Spices", item:"Vanilla extract", qty:"1 tsp"}, {aisle:"Spices", item:"Salt", qty:"pinch"}, {aisle:"Canned", item:"Pumpkin pie filling", qty:"1/3 cup"}, {aisle:"Spices", item:"Pumpkin pie spice", qty:"1.5 tbsp"}], prep:"Chill dough before rolling. Bake in muffin tin for best results.", instructions: "1. Melt mozzarella and cream cheese. Mix with dry ingredients, egg, and vanilla.\n2. Chill 20 min, roll, spread pumpkin filling and spice mixture.\n3. Slice into rolls. Bake at 325°F in muffin tin 25–30 min." },
+              { id: "soup", name: "Italian Meatball Soup", ingredients: [{aisle:"Meat", item:"Ground beef", qty:"2 lbs"}, {aisle:"Produce", item:"Garlic", qty:"1 clove"}, {aisle:"Spices", item:"Italian seasoning", qty:"2 tsp + 1 tsp"}, {aisle:"Spices", item:"Dried parsley", qty:"1 tsp"}, {aisle:"Dairy", item:"Eggs", qty:"2"}, {aisle:"Meat / Cheese", item:"Grated Parmesan", qty:"2/3 cup"}, {aisle:"Bulk / Baking", item:"Almond flour", qty:"1/3 cup"}, {aisle:"Oils", item:"Olive oil", qty:"2 tsp"}, {aisle:"Produce", item:"Green onions", qty:"4"}, {aisle:"Produce", item:"Celery", qty:"2 stalks"}, {aisle:"Produce", item:"Carrots", qty:"2"}, {aisle:"Canned", item:"Crushed tomatoes", qty:"15 oz"}, {aisle:"Canned", item:"Tomato sauce", qty:"8 oz"}, {aisle:"Mexican / Soups", item:"Beef broth", qty:"6 cups"}, {aisle:"Chips / Bakery", item:"Liviva noodles", qty:"1 package"}], prep:"Broil meatballs ahead. Simmer soup.", instructions: "1. Mix and broil meatballs 8–10 min.\n2. Sauté vegetables, add tomatoes, sauce, broth, and seasoning.\n3. Add meatballs and cooked noodles. Simmer until tender." },
+              { id: "crisp", name: "Maple Bourbon Pumpkin Crisp", ingredients: [{aisle:"Canned", item:"Pumpkin purée", qty:"15 oz"}, {aisle:"Bulk", item:"Keto sweetener", qty:"3/4 cup + 3/4 cup"}, {aisle:"Dairy", item:"Eggs", qty:"3"}, {aisle:"Spices", item:"Pumpkin pie spice", qty:"2 tsp"}, {aisle:"Produce", item:"Orange zest", qty:"1"}, {aisle:"Spices", item:"Bourbon extract", qty:"1/2 tsp"}, {aisle:"Spices", item:"Salt", qty:"1/2 tsp"}, {aisle:"Spices", item:"Vanilla extract", qty:"2 tsp"}, {aisle:"Dairy", item:"Heavy cream", qty:"2/3 cup"}, {aisle:"Bulk / Baking", item:"Almond flour", qty:"1.5 cups"}, {aisle:"Nuts", item:"Chopped pecans", qty:"1/2 cup"}, {aisle:"Spices", item:"Cinnamon", qty:"2 tsp"}, {aisle:"Dairy", item:"Salted butter", qty:"8 tbsp"}], prep:"Bake in ramekins or 8x8 dish.", instructions: "1. Whisk pumpkin filling ingredients.\n2. Mix streusel with butter until crumbly.\n3. Layer base, filling, and remaining streusel. Bake at 375°F 30–45 min until set and golden." },
+              { id: "turkey", name: "Grilled Turkey", ingredients: [{aisle:"Meat", item:"Whole turkey", qty:"12 lb"}, {aisle:"Oils", item:"Olive oil or melted butter", qty:"2 tbsp"}, {aisle:"Spices", item:"Sea salt", qty:"1/2–1 tbsp"}, {aisle:"Spices", item:"Poultry seasoning", qty:"1 tsp (optional)"}, {aisle:"Mexican / Soups", item:"Chicken or turkey broth", qty:"2–4 cups"}, {aisle:"Cleaning / Kitchen", item:"Disposable roasting pan with rack", qty:"1"}], prep:"Season and refrigerate overnight if possible.", instructions: "1. Pat dry, rub with oil/butter, salt, and seasoning.\n2. Grill over medium-low with broth in pan for 2–3 hours until 165°F. Rest 15 min." },
+              { id: "tart", name: "Apple, Pear & Jicama Pie Tart", ingredients: [{aisle:"Dairy", item:"Unsalted butter", qty:"6 tbsp + 4 tbsp"}, {aisle:"Bulk / Baking", item:"Blanched almond flour", qty:"2 cups"}, {aisle:"Bulk", item:"Keto brown sweetener", qty:"1/3 cup + 1/4 cup"}, {aisle:"Spices", item:"Cinnamon", qty:"1 tsp + 1/2 tsp + 1/4 tsp"}, {aisle:"Spices", item:"Nutmeg", qty:"1/4 tsp + 1/4 tsp"}, {aisle:"Spices", item:"Cardamom", qty:"1/4 tsp"}, {aisle:"Spices", item:"Salt", qty:"pinch"}, {aisle:"Produce", item:"Granny Smith apples", qty:"1 cup sliced"}, {aisle:"Produce", item:"Jicama", qty:"1 cup sliced"}, {aisle:"Produce", item:"Pears", qty:"1 cup sliced"}, {aisle:"Produce", item:"Lemon juice", qty:"1 tbsp"}, {aisle:"Spices", item:"Vanilla extract", qty:"1 tsp"}, {aisle:"Bulk", item:"Monkfruit sweetener", qty:"1 tbsp"}], prep:"Bake crust, cook filling, assemble and bake.", instructions: "1. Mix and bake crust at 350°F for 8–10 min.\n2. Brown butter, cook apples, jicama, and pears with spices until softened.\n3. Fill crust, bake 18–22 min, dust with cinnamon-sweetener." },
+              { id: "casserole", name: "“Sweet Potato” Casserole", ingredients: [{aisle:"Produce", item:"Cauliflower", qty:"2 large heads"}, {aisle:"Canned", item:"Pumpkin purée", qty:"15 oz"}, {aisle:"Dairy", item:"Salted butter", qty:"8 tbsp"}, {aisle:"Dairy", item:"Eggs", qty:"4"}, {aisle:"Bulk", item:"Keto sweetener", qty:"3/4 cup + 1/4 cup"}, {aisle:"Spices", item:"Vanilla extract", qty:"1 tsp + 1 tsp"}, {aisle:"Spices", item:"Ground ginger", qty:"1 tsp"}, {aisle:"Nuts", item:"Macadamia nuts", qty:"1 cup"}, {aisle:"Bulk / Baking", item:"Almond flour", qty:"1/2 cup"}, {aisle:"Spices", item:"Bourbon extract", qty:"1 tsp"}, {aisle:"Spices", item:"Cinnamon", qty:"1 tsp"}, {aisle:"Spices", item:"Salt", qty:"pinch"}], prep:"Boil cauliflower, brown butter, bake with crumble.", instructions: "1. Brown butter. Boil and process cauliflower with pumpkin and remaining base ingredients.\n2. Mix crumble. Top and bake at 400°F for 20–25 min." },
+              { id: "sprouts", name: "Brown Butter Sage Brussels Sprouts with Toasted Pecans", ingredients: [{aisle:"Produce", item:"Brussels sprouts", qty:"2 lbs"}, {aisle:"Oils", item:"Olive oil", qty:"3 tbsp"}, {aisle:"Spices", item:"Sea salt", qty:"1 tsp"}, {aisle:"Spices", item:"Black pepper", qty:"1/2 tsp"}, {aisle:"Dairy", item:"Unsalted butter", qty:"4 tbsp"}, {aisle:"Produce", item:"Fresh sage leaves", qty:"6–8"}, {aisle:"Nuts", item:"Chopped pecans", qty:"1/2 cup"}, {aisle:"Spices", item:"Garlic powder", qty:"1 tsp"}, {aisle:"Bulk", item:"Keto brown sweetener", qty:"1–2 tsp (optional)"}, {aisle:"Condiments", item:"Apple cider vinegar or lemon juice", qty:"1 tbsp"}], prep:"Roast sprouts; finish with browned butter, sage, and pecans.", instructions: "1. Roast sprouts at 425°F cut-side down until caramelized.\n2. Brown butter with sage, toast pecans in the butter.\n3. Toss over sprouts and finish with vinegar." },
+              { id: "rolls2", name: "Dinner Rolls", ingredients: [{aisle:"Meat / Cheese", item:"Shredded mozzarella", qty:"2 cups"}, {aisle:"Dairy", item:"Cream cheese", qty:"2 oz"}, {aisle:"Bulk / Baking", item:"Almond flour", qty:"2 cups"}, {aisle:"Bulk", item:"Psyllium husk powder", qty:"4 tbsp"}, {aisle:"Dairy", item:"Eggs", qty:"2"}, {aisle:"Bulk / Baking", item:"Baking soda", qty:"1 tsp"}], prep:"Mix, shape, and bake.", instructions: "1. Melt cheeses, mix with egg and dry ingredients into a dough.\n2. Form 6 balls, bake at 400°F for 10–12 min until golden. Cool 15 min." },
+              { id: "sandwich", name: "The Vermonter Sandwich", ingredients: [{aisle:"Bulk / Baking", item:"Blanched almond flour", qty:"1 3/4 cups"}, {aisle:"Bulk / Baking", item:"Baking soda", qty:"1/2 tsp"}, {aisle:"Spices", item:"Salt", qty:"1/4 tsp"}, {aisle:"Dairy", item:"Eggs", qty:"5"}, {aisle:"Oils", item:"Olive oil", qty:"1/4 cup + 1 tbsp"}, {aisle:"Condiments", item:"Maple syrup or honey", qty:"1 tbsp"}, {aisle:"Condiments", item:"Apple cider vinegar", qty:"1 tsp"}, {aisle:"Meat", item:"Oven-roasted turkey breast", qty:"3 slices"}, {aisle:"Produce", item:"Tart apple", qty:"1 small"}, {aisle:"Meat / Cheese", item:"White cheddar cheese", qty:"3–4 slices"}, {aisle:"Dairy", item:"Butter", qty:"1 tbsp"}, {aisle:"Condiments", item:"Grainy mustard", qty:"2 tbsp"}, {aisle:"Condiments", item:"Maple syrup", qty:"1 tsp"}], prep:"Bake keto bread ahead, or use Costco Inked Keto Bread (not gluten-free). Assemble and toast.", instructions: "1. Mix and bake keto bread at 350°F for 35 min. Cool completely.\n   Alternative: Costco Inked Keto Bread (not gluten-free).\n2. Mix mustard and maple syrup. Butter one side of bread, mustard on the other.\n3. Layer cheese, turkey, and apple. Toast in skillet until golden." }
+            ]
+          },
+christmas: {
+            name: "Christmas",
+            recipes: [
+              { id: "roast", name: "The Grinch’s Roast Beast with Who Sauce", ingredients: [{aisle:"Meat", item:"Beef roast (prime rib, striploin, eye of round, or chuck roast)", qty:"3–5 lb"}, {aisle:"Produce", item:"Onion", qty:"1 large"}, {aisle:"Dairy", item:"Butter", qty:"4 tbsp"}, {aisle:"Produce", item:"Garlic", qty:"4 cloves"}, {aisle:"Produce", item:"Fresh rosemary", qty:"1 tbsp"}, {aisle:"Produce", item:"Fresh thyme", qty:"1 tbsp"}, {aisle:"Spices", item:"Coarse sea salt", qty:"2 tsp"}, {aisle:"Spices", item:"Black pepper", qty:"1 tsp"}, {aisle:"Mexican / Soups", item:"Beef bone broth", qty:"1–1.5 cups"}, {aisle:"Dairy", item:"Heavy cream", qty:"1/4 cup"}, {aisle:"Condiments", item:"Mustard", qty:"1/2 tsp"}], prep:"Dry-brine if time allows. Use a covered roast method with onion and broth for tenderness and moisture.", instructions: "1. Salt the roast on all sides and refrigerate uncovered 2–4 hours (or overnight) if possible. Pat dry.\n2. Rub with softened butter mixed with minced garlic, rosemary, thyme, and pepper.\n3. Place a sliced onion in the bottom of a roasting pan or Dutch oven. Set the roast on top. Pour in 1–1.5 cups beef broth around the meat.\n4. Cover tightly with a lid or foil. Roast at 275–300°F until very tender (usually 3–4 hours, or until a fork easily pulls the meat). This lower-and-slower covered method with broth keeps it moist and helps tenderize tougher cuts.\n5. Uncover for the last 20–30 minutes if you want more browning, or finish with a high-heat sear if desired.\n6. Rest 20 minutes. Make Who Sauce: use the pan drippings + extra broth, stir in cream and mustard, and simmer until slightly thickened." },
+              { id: "pizza", name: "A Lovely Cheese Pizza Tree", ingredients: [{aisle:"Meat / Cheese", item:"Shredded mozzarella", qty:"1.5 cups"}, {aisle:"Dairy", item:"Cream cheese", qty:"2 oz"}, {aisle:"Dairy", item:"Egg", qty:"1"}, {aisle:"Bulk / Baking", item:"Almond flour", qty:"1 cup"}, {aisle:"Meat", item:"Mini pepperoni", qty:"as needed"}, {aisle:"Produce", item:"Garlic", qty:"as needed"}, {aisle:"Dairy", item:"Butter", qty:"as needed"}, {aisle:"Spices", item:"Parsley", qty:"as needed"}, {aisle:"Canned", item:"Sugar-free marinara", qty:"for dipping"}], prep:"Arrange in a tree shape and bake.", instructions: "1. Melt mozzarella and cream cheese, mix with egg and almond flour.\n2. Form balls stuffed with pepperoni, arrange in a triangle.\n3. Brush with garlic butter and parsley. Bake at 400°F for 15 min. Serve with marinara." },
+              { id: "hash", name: "Who Hash", ingredients: [{aisle:"Produce", item:"Radishes", qty:"1 lb"}, {aisle:"Produce", item:"Turnips", qty:"2 medium"}, {aisle:"Produce", item:"Red onion", qty:"1/2"}, {aisle:"Oils", item:"Avocado oil", qty:"3 tbsp"}, {aisle:"Produce", item:"Garlic", qty:"2 cloves"}, {aisle:"Spices", item:"Dried thyme or rosemary", qty:"1 tsp"}, {aisle:"Spices", item:"Salt & pepper", qty:"to taste"}, {aisle:"Produce", item:"Fresh parsley", qty:"1/4 cup (optional)"}], prep:"Roast until tender and crispy.", instructions: "1. Toss radishes, turnips, and onion with oil, garlic, and herbs.\n2. Roast at 400°F for 25–30 min, flipping halfway, until tender and browned.\n3. Garnish with parsley." },
+              { id: "fudge", name: "The Fudge Judge (3 flavors)", ingredients: [{aisle:"Chips / Bakery", item:"Keto white chocolate chips", qty:"1.5 cups"}, {aisle:"Dairy", item:"Cream cheese", qty:"4 oz"}, {aisle:"Spices", item:"Vanilla extract", qty:"1 tsp"}, {aisle:"Produce", item:"Fresh cranberries", qty:"1/4 cup"}, {aisle:"Nuts", item:"Chopped pistachios", qty:"1/4 cup"}, {aisle:"Produce", item:"Orange zest", qty:"to taste"}, {aisle:"Dairy", item:"Butter", qty:"1/2 cup"}, {aisle:"Dairy", item:"Heavy cream", qty:"1/2 cup"}, {aisle:"Bulk", item:"Keto brown sweetener", qty:"1/2 cup"}, {aisle:"Nuts", item:"Chopped pecans", qty:"1/2 cup"}, {aisle:"Chips / Bakery", item:"Dark chocolate chips", qty:"1 cup"}, {aisle:"Dairy", item:"Half and half", qty:"1/4 cup"}, {aisle:"Spices", item:"Peppermint extract", qty:"1 tsp"}, {aisle:"Condiments", item:"Green food coloring", qty:"optional"}], prep:"Make all three flavors for a judging contest. Chill until set.", instructions: "White Chocolate Cranberry & Pistachio: Melt white chips, fold in cream cheese, vanilla, zest, cranberries, and pistachios. Chill 3 hours.\nMax’s Antler Salted Caramel & Pecan: Simmer butter, brown sweetener, and cream until amber. Stir in pecans and salt. Set.\nThe Mean One Mint Dark Chocolate: Melt dark chips with butter, cream, and peppermint. Swirl with green-tinted white chocolate. Chill 2 hours." },
+              { id: "chickenxmas", name: "Merry Christmas Ya Filthy Chicken", ingredients: [{aisle:"Meat", item:"Boneless skinless chicken thighs", qty:"2 lbs"}, {aisle:"Oils", item:"Olive oil", qty:"2 tbsp"}, {aisle:"Spices", item:"Garlic powder", qty:"1 tsp"}, {aisle:"Spices", item:"Dried rosemary", qty:"1 tsp"}, {aisle:"Spices", item:"Smoked paprika", qty:"1/2 tsp"}, {aisle:"Spices", item:"Salt & pepper", qty:"to taste"}, {aisle:"Produce", item:"Fresh or frozen cranberries", qty:"1 cup"}, {aisle:"Bulk", item:"Sweetener", qty:"2 tbsp"}, {aisle:"Condiments", item:"Apple cider vinegar", qty:"1 tbsp"}, {aisle:"Condiments", item:"Dijon mustard", qty:"1 tbsp"}, {aisle:"Produce", item:"Orange zest", qty:"1 tsp"}, {aisle:"Spices", item:"Cinnamon", qty:"1/4 tsp"}, {aisle:"Dairy", item:"Butter", qty:"1 tbsp"}, {aisle:"Dairy", item:"Ricotta cheese", qty:"3/4 cup"}, {aisle:"Meat / Cheese", item:"Grated Parmesan", qty:"1/4 cup"}, {aisle:"Dairy", item:"Heavy whipping cream", qty:"1 tbsp"}, {aisle:"Nuts", item:"Toasted pecans", qty:"1/4 cup"}], prep:"Bake chicken, make glaze and ricotta, finish in oven.", instructions: "1. Season and bake chicken at 375°F for 15 min.\n2. Simmer cranberry glaze until thickened.\n3. Blend ricotta with Parmesan and cream.\n4. Top chicken with glaze and ricotta, bake until 165°F. Garnish with pecans and herbs." },
+              { id: "squashxmas", name: "You’re a Mean One, Mr. Squash", ingredients: [{aisle:"Produce", item:"Acorn squash", qty:"2 medium"}, {aisle:"Oils", item:"Olive oil", qty:"2 tbsp"}, {aisle:"Dairy", item:"Butter", qty:"3 tbsp"}, {aisle:"Condiments", item:"Sugar-free maple syrup", qty:"2 tbsp"}, {aisle:"Produce", item:"Orange zest", qty:"1 tsp"}, {aisle:"Spices", item:"Cinnamon", qty:"1/2 tsp"}, {aisle:"Spices", item:"Smoked paprika", qty:"1/4 tsp"}, {aisle:"Spices", item:"Cayenne", qty:"pinch"}, {aisle:"Spices", item:"Salt", qty:"1/2 tsp"}, {aisle:"Nuts", item:"Chopped pecans", qty:"1/3 cup"}, {aisle:"Produce", item:"Fresh sage", qty:"6 leaves"}], prep:"Roast squash, glaze with browned butter, finish with pecans and sage.", instructions: "1. Roast squash cubes at 375°F with oil and salt.\n2. Brown butter with maple syrup, zest, and spices. Toss with squash and roast until caramelized.\n3. Top with toasted pecans and crispy sage." },
+              { id: "parfait", name: "Santa’s Cookie Parfait", ingredients: [{aisle:"Bulk / Baking", item:"Almond flour", qty:"2 cups"}, {aisle:"Dairy", item:"Butter", qty:"4 tbsp + 1/4 cup"}, {aisle:"Bulk", item:"Keto sweetener", qty:"4 tbsp + 2 tbsp"}, {aisle:"Spices", item:"Vanilla extract", qty:"1/2 tsp"}, {aisle:"Chips / Bakery", item:"Chocolate chips", qty:"4 tbsp"}, {aisle:"Dairy", item:"Heavy whipping cream", qty:"1 cup"}, {aisle:"Dairy", item:"Cream cheese", qty:"8 oz"}, {aisle:"Spices", item:"Peppermint extract", qty:"optional"}, {aisle:"Chips / Bakery", item:"Sugar-free peppermint candies", qty:"optional"}, {aisle:"Produce", item:"Fresh mint or raspberries", qty:"for garnish"}], prep:"Layer and chill at least 30 min.", instructions: "1. Mix almond flour, butter, sweetener, vanilla, and chocolate chips into cookie dough.\n2. Whip cream, fold into sweetened cream cheese.\n3. Layer dough and cream in jars. Chill. Garnish with mint, peppermint, or raspberries." },
+              { id: "granita", name: "Cranberry Granita", ingredients: [{aisle:"Chips / Bakery", item:"Sugar-free 7-Up or Sprite", qty:"1 liter"}, {aisle:"Condiments", item:"Sugar-free cranberry juice", qty:"1 container"}, {aisle:"Produce", item:"Lime juice", qty:"from 3 limes"}, {aisle:"Spices", item:"Orange extract", qty:"1 tbsp"}, {aisle:"Produce", item:"Mint or pomegranate seeds", qty:"optional garnish"}], prep:"Freeze and scrape for granita texture.", instructions: "Mix soda, cranberry juice, lime juice, and orange extract. Freeze, scraping periodically to create granita. Serve with mint or pomegranate." },
+              { id: "hamxmas", name: "The Christmas Tender Ham", ingredients: [{aisle:"Meat", item:"Boneless ham (no sugar added)", qty:"2–3 lbs"}, {aisle:"Spices", item:"Whole cloves", qty:"for studding"}, {aisle:"Dairy", item:"Butter", qty:"1/4 cup"}, {aisle:"Bulk", item:"Brown monk fruit sweetener", qty:"1/4 cup"}, {aisle:"Condiments", item:"Sugar-free maple syrup", qty:"2 tbsp"}, {aisle:"Condiments", item:"Pineapple drink packet", qty:"1"}, {aisle:"Condiments", item:"Apple cider vinegar", qty:"1 tsp"}, {aisle:"Spices", item:"Cinnamon", qty:"1/2 tsp"}, {aisle:"Spices", item:"Ground ginger", qty:"1/4 tsp"}], prep:"Score, stud with cloves, glaze, and roast.", instructions: "1. Score diamond pattern and stud with cloves.\n2. Simmer glaze ingredients until syrupy.\n3. Brush half on ham, cover and bake at 325°F (15–20 min per pound). Uncover, glaze again, finish at 400°F for 10 min. Rest." },
+              { id: "pao", name: "Keto Pão de Queijo", ingredients: [{aisle:"Bulk / Baking", item:"Almond flour", qty:"1.5 cups"}, {aisle:"Meat / Cheese", item:"Shredded mozzarella", qty:"1.5 cups"}, {aisle:"Meat / Cheese", item:"Grated Parmesan", qty:"1/2 cup"}, {aisle:"Dairy", item:"Cream cheese", qty:"2 oz"}, {aisle:"Dairy", item:"Egg", qty:"1"}, {aisle:"Bulk / Baking", item:"Baking powder", qty:"1 tsp"}, {aisle:"Spices", item:"Garlic powder", qty:"1/2 tsp (optional)"}], prep:"Melt cheeses, mix, shape, and bake.", instructions: "1. Melt mozzarella and cream cheese.\n2. Mix in almond flour, Parmesan, egg, and baking powder.\n3. Form balls and bake at 350°F for 15–18 min until golden." },
+              { id: "ornaments", name: "Exploding Ornaments", ingredients: [{aisle:"Produce", item:"Brussels sprouts", qty:"1 lb"}, {aisle:"Produce", item:"Pomegranate seeds or cranberries", qty:"1/2 cup"}, {aisle:"Nuts", item:"Toasted hazelnuts", qty:"1/3 cup"}, {aisle:"Condiments", item:"Balsamic glaze or vinegar", qty:"2 tbsp"}, {aisle:"Oils", item:"Olive oil", qty:"for roasting"}, {aisle:"Spices", item:"Smoked paprika", qty:"1/2 tsp"}], prep:"Shatter or thinly slice sprouts and roast hot.", instructions: "1. Separate sprout leaves or slice thin. Toss with oil, salt, and paprika.\n2. Roast at 425°F for 10–12 min until crispy.\n3. Toss with hazelnuts and pomegranate/cranberries. Drizzle balsamic." },
+              { id: "ambrosia", name: "Sparkling Winter Ambrosia", ingredients: [{aisle:"Produce", item:"Granny Smith apples or Asian pears", qty:"2 large"}, {aisle:"Produce", item:"Blackberries", qty:"1/2 cup"}, {aisle:"Produce", item:"Starfruit", qty:"optional"}, {aisle:"Bulk", item:"Monk fruit sweetener", qty:"1/2 cup"}, {aisle:"Spices", item:"Cinnamon stick", qty:"1"}, {aisle:"Spices", item:"Star anise", qty:"1"}, {aisle:"Produce", item:"Lime juice", qty:"1 tsp"}, {aisle:"Bulk", item:"Unsweetened shredded coconut", qty:"1/4 cup"}, {aisle:"Produce", item:"Fresh mint", qty:"optional"}], prep:"Make syrup, slice fruit thin, glaze, and top with toasted coconut.", instructions: "1. Simmer water, sweetener, cinnamon, and star anise into a syrup. Add lime juice and cool.\n2. Arrange thin apple slices with blackberries and starfruit.\n3. Drizzle glaze and top with toasted coconut. Serve chilled." },
+              { id: "treesalad", name: "Throw Out the Tree Salad", ingredients: [{aisle:"Produce", item:"Broccoli florets", qty:"4 cups"}, {aisle:"Meat", item:"Leftover Christmas Tender ham", qty:"1 1/2 cups cubed"}, {aisle:"Produce", item:"Red onion", qty:"1/2 cup"}, {aisle:"Nuts", item:"Sunflower seeds or smoked almonds", qty:"1/2 cup"}, {aisle:"Meat / Cheese", item:"Shredded sharp cheddar", qty:"1 cup"}, {aisle:"Condiments", item:"Mayonnaise", qty:"3/4 cup"}, {aisle:"Condiments", item:"Apple cider vinegar", qty:"2 tbsp"}, {aisle:"Condiments", item:"Dijon mustard", qty:"1 tbsp"}, {aisle:"Spices", item:"Black pepper", qty:"1/2 tsp"}], prep:"Chill at least 1 hour. Optional: crisp the ham.", instructions: "1. Dice broccoli small and dry. Optional: crisp diced ham.\n2. Whisk mayo, vinegar, Dijon, and pepper.\n3. Toss all ingredients and chill 1 hour before serving." },
+              { id: "brownies", name: "Gingerbread House Brownies", ingredients: [{aisle:"Bulk / Baking", item:"Almond flour", qty:"1 1/4 cups"}, {aisle:"Bulk", item:"Keto sweetener", qty:"1/2 cup"}, {aisle:"Spices", item:"Cinnamon", qty:"1 tsp"}, {aisle:"Spices", item:"Ground ginger", qty:"1 1/2 tsp"}, {aisle:"Spices", item:"Nutmeg", qty:"1/4 tsp"}, {aisle:"Dairy", item:"Eggs", qty:"2"}, {aisle:"Condiments", item:"Sugar-free maple syrup", qty:"1/4 cup"}, {aisle:"Chips / Bakery", item:"Chocolate baking chips", qty:"1/3 cup"}, {aisle:"Dairy", item:"Butter", qty:"1/3 cup"}, {aisle:"Dairy", item:"Whipped topping", qty:"for serving"}], prep:"Melt chocolate and butter, mix, and bake.", instructions: "1. Melt butter and chocolate chips.\n2. Blend with almond flour, sweetener, spices, eggs, and maple syrup.\n3. Bake in a 9x9 pan at 350°F for 20–25 min. Cool and serve with whipped topping." },
+              { id: "grinchcookies", name: "Grinch Cookies", ingredients: [{aisle:"Bulk / Baking", item:"Almond flour", qty:"2 cups"}, {aisle:"Bulk", item:"Powdered keto sweetener", qty:"1/2 cup"}, {aisle:"Dairy", item:"Butter", qty:"1/2 cup (softened)"}, {aisle:"Dairy", item:"Egg", qty:"1"}, {aisle:"Spices", item:"Vanilla extract", qty:"1 tsp"}, {aisle:"Spices", item:"Almond extract", qty:"1/2 tsp (optional)"}, {aisle:"Condiments", item:"Green food coloring", qty:"as needed"}, {aisle:"Chips / Bakery", item:"Red heart sprinkles or sugar-free red candy hearts", qty:"for decorating"}], prep:"Mix, chill briefly if needed, bake, and decorate.", instructions: "1. Cream softened butter with powdered sweetener. Beat in egg and extracts.\n2. Mix in almond flour until a soft dough forms. Add green food coloring a little at a time until you reach a bright Grinch green.\n3. Scoop or roll into balls, place on a parchment-lined sheet, and gently flatten. Bake at 350°F for 12–15 minutes until edges are set but centers are still soft.\n4. Cool completely. Press a red heart sprinkle or candy heart into the center of each cookie while still slightly warm, or use a bit of melted white chocolate/sweetened cream cheese as “glue” once cooled." }
+            ]
+          }
+        }
+      },
+      keto: {
+        name: "Keto Meal Plan",
+        type: "category",
+        categories: {
+          mains: {
+            name: "Main Dishes",
+            recipes: [
+              { id: "dillchicken", name: "Lemony Creamy Dill Chicken", ingredients: [{aisle:"Meat", item:"Chicken tenders", qty:"3 lbs"}, {aisle:"Produce", item:"Carrots", qty:"1 cup"}, {aisle:"Produce", item:"Broccoli", qty:"2 cups"}, {aisle:"Produce", item:"Mushrooms", qty:"1/2 cup"}, {aisle:"Produce", item:"Red bell pepper", qty:"1"}, {aisle:"Dairy", item:"Cream cheese", qty:"2 blocks"}, {aisle:"Mexican / Soups", item:"Chicken broth", qty:"14 oz"}, {aisle:"Spices", item:"Dried dill", qty:"1/2 cup"}, {aisle:"Produce", item:"Garlic", qty:"1 clove"}, {aisle:"Produce", item:"Lemons", qty:"2"}, {aisle:"Produce", item:"Green onions", qty:"1/2 cup"}, {aisle:"Meat / Cheese", item:"Cheddar cheese", qty:"2 cups"}], prep:"Steam veggies. Mix sauce and assemble casserole.", instructions: "1. Steam vegetables and drain.\n2. Mix cream cheese, ranch packet, broth, dill, garlic, lemon juice/zest, and green onions.\n3. Add chicken and vegetables. Top with cheddar and broil until melted." },
+              { id: "trailblazer", name: "Trailblazer Steak with Lemon Butter", ingredients: [{aisle:"Meat", item:"Ribeye or sirloin steaks", qty:"4"}, {aisle:"Oils", item:"Avocado oil", qty:"4 tbsp"}, {aisle:"Dairy", item:"Butter", qty:"3 tbsp + finishing butter"}, {aisle:"Produce", item:"Garlic", qty:"2 cloves"}, {aisle:"Produce", item:"Fresh rosemary", qty:"sprig + for butter"}, {aisle:"Spices", item:"Ground coffee", qty:"3 tsp"}, {aisle:"Spices", item:"Smoked paprika", qty:"3 tsp"}, {aisle:"Spices", item:"Garlic powder", qty:"1.5 tsp"}], prep:"Make rub and finishing butter ahead. Dry-brine if time.", instructions: "1. Make finishing butter and chill. Mix rub.\n2. Pat steaks dry, rub, rest 30 min.\n3. Sear in hot oil. Baste with butter, garlic, rosemary.\n4. Rest and top with finishing butter." },
+              { id: "tacoslaw", name: "Keto Taco Slaw", ingredients: [{aisle:"Meat", item:"Ground beef", qty:"as needed"}, {aisle:"Produce", item:"Coleslaw mix", qty:"1 bag"}, {aisle:"Produce", item:"Avocado", qty:"2"}, {aisle:"Dairy", item:"Sour cream", qty:"as needed"}, {aisle:"Spices", item:"Taco seasoning", qty:"as needed"}, {aisle:"Produce", item:"Cilantro", qty:"as needed"}], prep:"Brown beef with seasoning. Mix slaw.", instructions: "Brown ground beef with taco seasoning. Mix with coleslaw, avocado, and sour cream. Serve." },
+              { id: "greekdinner", name: "Greek Festival Dinner", ingredients: [{aisle:"Meat", item:"Chicken breast or tenders", qty:"3 lbs"}, {aisle:"Condiments", item:"Greek salad dressing", qty:"for marinade"}, {aisle:"Chips / Bakery", item:"Low-carb tortillas", qty:"as needed"}, {aisle:"Meat / Cheese", item:"Feta cheese", qty:"6 oz"}, {aisle:"Produce", item:"Lettuce", qty:"as needed"}, {aisle:"Produce", item:"Olives", qty:"as needed"}, {aisle:"Condiments", item:"Hummus & tzatziki", qty:"as needed"}], prep:"Marinate chicken overnight.", instructions: "1. Marinate and grill chicken.\n2. Make Greek salad and dressing.\n3. Serve with tortillas, hummus, and tzatziki." },
+              { id: "taconoodle", name: "Taco Noodle Casserole", ingredients: [{aisle:"Meat", item:"Ground beef", qty:"2 lbs"}, {aisle:"Spices", item:"Taco seasoning", qty:"3 tbsp"}, {aisle:"Produce", item:"Fresh salsa", qty:"medium container"}, {aisle:"Canned", item:"Sliced olives", qty:"4 oz"}, {aisle:"Meat / Cheese", item:"Shredded cheese", qty:"12 oz"}, {aisle:"Mexican / Soups", item:"Liviva noodles", qty:"2 packages"}], prep:"Cook noodles and beef.", instructions: "1. Cook noodles. Brown beef with seasoning and salsa.\n2. Mix with olives and most of the cheese. Top with remaining cheese.\n3. Broil until bubbly." },
+              { id: "coconutchicken", name: "Coconut Crunch Chicken", ingredients: [{aisle:"Meat", item:"Chicken tenders", qty:"3 lbs"}, {aisle:"Bulk / Baking", item:"Coconut flour", qty:"1 cup"}, {aisle:"Bulk / Baking", item:"Unsweetened shredded coconut", qty:"3 cups"}, {aisle:"Dairy", item:"Eggs", qty:"4"}, {aisle:"Spices", item:"Garlic powder, paprika, salt, pepper", qty:"as needed"}, {aisle:"Oils", item:"Coconut or olive oil", qty:"2 tbsp"}], prep:"Coat and cook.", instructions: "1. Mix coconut flour with spices. Dip chicken in egg then coconut.\n2. Pan-fry or bake at 400°F until golden and cooked through.\n3. Serve with coconut yogurt dipping sauce." },
+              { id: "dillsoup", name: "Mediterranean Dill Chicken Soup", ingredients: [{aisle:"Meat", item:"Chicken tenders", qty:"3 lbs"}, {aisle:"Produce", item:"Carrots", qty:"4"}, {aisle:"Produce", item:"Green onions", qty:"1 bunch"}, {aisle:"Frozen", item:"Frozen cauliflower", qty:"1 large bag"}, {aisle:"Mexican / Soups", item:"Chicken stock", qty:"1 large carton"}, {aisle:"Produce", item:"Fresh dill", qty:"1/2 cup"}, {aisle:"Produce", item:"Lemon", qty:"2"}], prep:"Dice chicken and sauté veggies.", instructions: "1. Season and set aside chicken.\n2. Sauté carrots, green onions, and garlic. Add cauliflower.\n3. Add chicken and stock. Simmer 25–30 min.\n4. Finish with lemon and dill." },
+              { id: "burgerwedge", name: "Burger Wedge Salad", ingredients: [{aisle:"Meat", item:"Burger patties", qty:"as needed"}, {aisle:"Produce", item:"Iceberg lettuce", qty:"1 head"}, {aisle:"Meat", item:"Bacon", qty:"as needed"}, {aisle:"Meat / Cheese", item:"Feta", qty:"to taste"}, {aisle:"Nuts", item:"Pecans", qty:"as needed"}], prep:"Cook burgers and bacon.", instructions: "Cook burgers and bacon. Chop lettuce into wedges. Layer with toppings and dressing." },
+              { id: "picklechicken", name: "Pickle Parmesan Chicken", ingredients: [{aisle:"Meat", item:"Chicken tenders", qty:"3 lbs"}, {aisle:"Condiments", item:"Dill pickle juice", qty:"2 cups"}, {aisle:"Dairy", item:"Sour cream", qty:"1/2 cup"}, {aisle:"Condiments", item:"Mayonnaise", qty:"1/2 cup"}, {aisle:"Meat / Cheese", item:"Parmesan", qty:"1/2 cup"}, {aisle:"Meat / Cheese", item:"Mozzarella", qty:"1.5 cups"}], prep:"Brine chicken.", instructions: "1. Brine chicken in pickle juice 30+ min.\n2. Mix topping and spread on chicken. Add pickles and cheese.\n3. Bake at 400°F until 165°F." },
+              { id: "flanksteak", name: "Grilled Flank Steak", ingredients: [{aisle:"Meat", item:"Flank steak", qty:"1 large"}, {aisle:"Produce", item:"Limes", qty:"2"}, {aisle:"Produce", item:"Garlic", qty:"2 cubes"}, {aisle:"Oils", item:"Olive oil", qty:"1/2 cup"}, {aisle:"Produce", item:"Cilantro", qty:"1/2 cup"}, {aisle:"Produce", item:"Onion", qty:"1/2"}], prep:"Marinate all day.", instructions: "1. Marinate steak in lime, garlic, oil, spices, and onion.\n2. Grill to desired doneness. Rest before slicing." },
+              { id: "tacocups", name: "Taco Cups", ingredients: [{aisle:"Meat / Cheese", item:"Mozzarella", qty:"3 1/2 cups"}, {aisle:"Bulk / Baking", item:"Almond flour", qty:"1 1/2 cups"}, {aisle:"Dairy", item:"Cream cheese", qty:"4 tbsp"}, {aisle:"Dairy", item:"Eggs", qty:"2"}, {aisle:"Meat", item:"Cooked taco meat", qty:"2 lbs"}, {aisle:"Meat / Cheese", item:"Cheddar or Mexican blend", qty:"2 cups"}], prep:"Make dough cups and fill.", instructions: "1. Melt mozzarella, flour, and cream cheese. Mix in eggs and seasonings.\n2. Press into greased muffin tin. Bake 10 min.\n3. Fill with taco meat and cheese. Bake 10 more min." },
+              { id: "lemongarliccod", name: "Creamy Lemon Garlic Cod", ingredients: [{aisle:"Meat", item:"Cod fillets", qty:"2 lbs"}, {aisle:"Dairy", item:"Butter", qty:"2 tbsp"}, {aisle:"Dairy", item:"Heavy cream", qty:"1/2 cup"}, {aisle:"Produce", item:"Lemon", qty:"1"}], prep:"Season and sear.", instructions: "1. Season cod. Sear in butter 3–4 min per side.\n2. Add cream and lemon juice. Simmer 1–2 min and serve." },
+              { id: "cardamomsteak", name: "Brown Butter Cardamom Steaks", ingredients: [{aisle:"Meat", item:"Sirloin or ribeye steaks", qty:"4"}, {aisle:"Spices", item:"Ground cardamom", qty:"2 tsp"}, {aisle:"Dairy", item:"Butter", qty:"4 tbsp"}, {aisle:"Meat / Cheese", item:"Feta", qty:"2 tbsp"}, {aisle:"Produce", item:"Lemon zest & thyme", qty:"as needed"}], prep:"Make compound butter and grill.", instructions: "1. Mix feta butter and chill.\n2. Rub steaks with cardamom spice mix. Grill 3–4 min per side.\n3. Top with melting butter." },
+              { id: "chickenpotpie", name: "Chicken Pot Pie Casserole", ingredients: [{aisle:"Meat", item:"Chicken", qty:"3 lbs"}, {aisle:"Produce", item:"Mushrooms", qty:"10 oz"}, {aisle:"Frozen", item:"Pea and carrot mix", qty:"2 cups"}, {aisle:"Dairy", item:"Half and half or milk", qty:"2 cups"}, {aisle:"Meat / Cheese", item:"Cheddar", qty:"2 cups"}, {aisle:"Meat / Cheese", item:"Parmesan", qty:"1/2 cup"}], prep:"Cook filling and bake.", instructions: "1. Cook and shred chicken. Sauté veggies.\n2. Make creamy sauce. Combine and top with cheese and pork rinds.\n3. Bake at 400°F for 30 min." },
+              { id: "greekspaghetti", name: "Greek Spaghetti and Chicken", ingredients: [{aisle:"Meat", item:"Chicken tenders", qty:"4-6 lbs"}, {aisle:"Condiments", item:"Greek dressing", qty:"as needed"}, {aisle:"Frozen", item:"Liviva noodles", qty:"14 oz"}, {aisle:"Produce", item:"Roma tomatoes", qty:"3"}, {aisle:"Meat / Cheese", item:"Feta", qty:"6 oz"}, {aisle:"Produce", item:"Fresh parsley & basil", qty:"as needed"}], prep:"Marinate chicken overnight.", instructions: "1. Marinate and grill chicken, then chop.\n2. Prepare noodles with garlic oil, tomatoes, olives, feta, capers, and herbs." },
+              { id: "bigmacsalad", name: "Big Mac Salad", ingredients: [{aisle:"Meat", item:"Ground beef", qty:"as needed"}, {aisle:"Produce", item:"Iceberg lettuce", qty:"1 head"}, {aisle:"Meat / Cheese", item:"Cheddar", qty:"as needed"}, {aisle:"Condiments", item:"Pickles & special sauce", qty:"as needed"}], prep:"Cook beef and assemble.", instructions: "Layer lettuce, cooked seasoned beef, cheese, pickles, and special sauce." }
+            ]
+          },
+          sides: {
+            name: "Sides",
+            recipes: [
+              { id: "peachsalad", name: "Millionaire Peach Salad", ingredients: [{aisle:"Produce", item:"Romaine hearts", qty:"3"}, {aisle:"Produce", item:"Peaches", qty:"2"}, {aisle:"Meat / Cheese", item:"Mozzarella balls", qty:"1 cup"}, {aisle:"Nuts", item:"Walnuts or pecans", qty:"1/2 cup"}, {aisle:"Meat / Cheese", item:"Feta", qty:"1/4 cup"}, {aisle:"Produce", item:"Fresh basil", qty:"1/4 cup"}], prep:"Make dressing ahead.", instructions: "1. Blend dressing (vinegar, oil, mustard, spices, parmesan).\n2. Toss salad ingredients with dressing before serving." },
+              { id: "greeksalad", name: "Greek Salad", ingredients: [{aisle:"Produce", item:"Lettuce", qty:"as needed"}, {aisle:"Meat / Cheese", item:"Feta", qty:"6 oz"}, {aisle:"Produce", item:"Olives", qty:"as needed"}, {aisle:"Produce", item:"Tomato & cucumber", qty:"optional"}], prep:"Chop and toss.", instructions: "Combine lettuce, feta, olives, and optional tomato/cucumber. Dress with Greek dressing." },
+              { id: "brusselsage", name: "Brown Butter Sage Brussels Sprouts", ingredients: [{aisle:"Produce", item:"Brussels sprouts", qty:"1 lb"}, {aisle:"Oils", item:"Olive oil", qty:"1.5 tbsp"}, {aisle:"Dairy", item:"Butter", qty:"2 tbsp"}, {aisle:"Produce", item:"Fresh sage", qty:"4-6 leaves"}, {aisle:"Nuts", item:"Pecans", qty:"1/4 cup"}], prep:"Roast then top with browned butter.", instructions: "1. Roast sprouts at 425°F until caramelized.\n2. Brown butter with sage. Add pecans.\n3. Pour over sprouts and finish with vinegar or lemon." },
+              { id: "baconsalad", name: "Bacon Avocado Blue Cheese Salad", ingredients: [{aisle:"Produce", item:"Romaine hearts", qty:"2"}, {aisle:"Produce", item:"Avocado", qty:"1"}, {aisle:"Meat", item:"Bacon", qty:"as needed"}, {aisle:"Meat / Cheese", item:"Blue cheese or feta", qty:"as needed"}], prep:"Chop and assemble.", instructions: "Toss romaine with avocado, cooked bacon, and blue cheese or feta. Dress to taste." },
+              { id: "roastedcauli", name: "Everything Roasted Cauliflower", ingredients: [{aisle:"Produce", item:"Cauliflower", qty:"1 head"}, {aisle:"Oils", item:"Olive oil", qty:"2 tbsp"}, {aisle:"Spices", item:"Everything bagel seasoning", qty:"1.5 tbsp"}], prep:"Toss and roast.", instructions: "1. Toss florets with oil and seasoning.\n2. Roast at 425°F 15–20 min until golden." },
+              { id: "pearsalad", name: "Pear and Pecan Keto Side Salad", ingredients: [{aisle:"Produce", item:"Pears", qty:"2"}, {aisle:"Produce", item:"Mixed greens", qty:"4 cups"}, {aisle:"Nuts", item:"Pecans", qty:"as needed"}, {aisle:"Meat / Cheese", item:"Feta or goat cheese", qty:"as needed"}], prep:"Slice and toss.", instructions: "Combine greens, sliced pears, pecans, and cheese. Dress lightly." }
+            ]
+          },
+          desserts: {
+            name: "Desserts",
+            recipes: [
+              { id: "monkeybread", name: "Caramel Upside Down Pecan Monkey Bread", ingredients: [{aisle:"Meat / Cheese", item:"Shredded mozzarella", qty:"2 1/2 cups"}, {aisle:"Dairy", item:"Cream cheese", qty:"2 oz"}, {aisle:"Bulk / Baking", item:"Almond flour", qty:"1 3/4 cups"}, {aisle:"Nuts", item:"Pecans", qty:"as needed"}, {aisle:"Dairy", item:"Butter", qty:"1/4 cup"}, {aisle:"Bulk", item:"Keto sweetener", qty:"as needed"}], prep:"Make dough and caramel.", instructions: "1. Melt cheese and mix dough.\n2. Layer pecans and caramel in pan. Add dough balls.\n3. Bake at 325°F 20–25 min." },
+              { id: "sugarcookies", name: "Sugar Cookie Bars", ingredients: [{aisle:"Bulk / Baking", item:"Almond flour", qty:"2 cups"}, {aisle:"Dairy", item:"Butter", qty:"4 tbsp"}, {aisle:"Dairy", item:"Greek yogurt", qty:"4 tbsp"}, {aisle:"Dairy", item:"Eggs", qty:"2"}, {aisle:"Dairy", item:"Cream cheese", qty:"4 oz"}, {aisle:"Bulk", item:"Keto sweetener", qty:"as needed"}], prep:"Bake crust, then frost.", instructions: "1. Mix and bake crust at 325°F 20–25 min. Cool.\n2. Spread cream cheese frosting on top." },
+              { id: "bananapie", name: "Banana Cream Pie with Cookie Crust", ingredients: [{aisle:"Bulk / Baking", item:"Almond flour", qty:"1 1/2 cups"}, {aisle:"Dairy", item:"Butter", qty:"1/4 cup"}, {aisle:"Chips / Bakery", item:"Sugar-free dark chocolate chips", qty:"1/2 cup"}, {aisle:"Bulk", item:"Sugar-free banana pudding mix", qty:"1 small pkg"}, {aisle:"Dairy", item:"Milk of choice", qty:"2 cups"}], prep:"Bake crust and chill filling.", instructions: "1. Mix and bake cookie crust. Cool.\n2. Mix pudding with milk and pour over crust. Chill until set." },
+              { id: "frenchtoast", name: "Cinnamon Roll French Toast Bake", ingredients: [{aisle:"Bulk / Baking", item:"Almond flour", qty:"1/2 cup"}, {aisle:"Bulk / Baking", item:"Coconut flour", qty:"3 tbsp"}, {aisle:"Dairy", item:"Cream cheese", qty:"4 oz"}, {aisle:"Dairy", item:"Cottage cheese", qty:"1/2 cup"}, {aisle:"Dairy", item:"Eggs", qty:"3"}, {aisle:"Nuts", item:"Pecans", qty:"1/2 cup"}], prep:"Bake bread cubes, assemble casserole.", instructions: "1. Bake keto bread base. Cube.\n2. Layer with cheesecake filling and custard. Top with pecan crumble.\n3. Bake 40–50 min at 350°F." },
+              { id: "churros", name: "Cinnamon Churro Bites", ingredients: [{aisle:"Meat / Cheese", item:"Shredded mozzarella", qty:"1.5 cups"}, {aisle:"Dairy", item:"Cream cheese", qty:"2 oz"}, {aisle:"Bulk / Baking", item:"Almond flour", qty:"3/4 cup"}, {aisle:"Bulk / Baking", item:"Coconut flour", qty:"2 tbsp"}, {aisle:"Dairy", item:"Eggs", qty:"2"}, {aisle:"Spices", item:"Cinnamon", qty:"1 1/2 tsp"}], prep:"Make dough and coat.", instructions: "1. Melt cheese, mix dough, form bites.\n2. Bake 12–15 min at 375°F. Brush with butter and roll in cinnamon sweetener." },
+              { id: "raspberrycookies", name: "Cookies with Raspberry Cheesecake Topping", ingredients: [{aisle:"Bulk / Baking", item:"Almond flour", qty:"1.5 cups"}, {aisle:"Dairy", item:"Butter", qty:"1/4 cup"}, {aisle:"Dairy", item:"Egg", qty:"1"}, {aisle:"Condiments", item:"Sugar-free jam", qty:"as needed"}, {aisle:"Dairy", item:"Cream cheese", qty:"8 oz"}], prep:"Bake cookie cups.", instructions: "1. Mix dough and bake in muffin pan with wells.\n2. Fill with jam and optional cheesecake topping." },
+              { id: "blueberrycheesecake", name: "Blueberry Cheesecake", ingredients: [{aisle:"Dairy", item:"Cream cheese", qty:"2 blocks (8 oz)"}, {aisle:"Dairy", item:"Sour cream", qty:"1/2 cup"}, {aisle:"Dairy", item:"Eggs", qty:"2"}, {aisle:"Produce", item:"Blueberries", qty:"1.5 cups"}, {aisle:"Bulk / Baking", item:"Almond flour", qty:"1 cup"}, {aisle:"Nuts", item:"Pecans", qty:"1/4 cup"}], prep:"Make sauce and crust. Bake in water bath.", instructions: "1. Simmer blueberry sauce.\n2. Press crust. Mix cheesecake batter and swirl sauce.\n3. Bake at 350°F in water bath 45 min. Cool slowly and chill." },
+              { id: "espressoblondies", name: "Espresso Pecan Blondies", ingredients: [{aisle:"Dairy", item:"Butter", qty:"1/2 cup"}, {aisle:"Dairy", item:"Sour cream", qty:"3/4 cup"}, {aisle:"Dairy", item:"Eggs", qty:"2"}, {aisle:"Bulk / Baking", item:"Almond flour", qty:"1/2 cup"}, {aisle:"Nuts", item:"Pecans", qty:"1 cup"}, {aisle:"Spices", item:"Espresso powder", qty:"1 tbsp"}], prep:"Mix and bake.", instructions: "1. Whisk wet ingredients. Mix dry. Fold in pecans.\n2. Bake at 350°F 17–20 min. Cool completely." },
+              { id: "cinnamonrolls", name: "Cinnamon Rolls", ingredients: [{aisle:"Meat / Cheese", item:"Shredded mozzarella", qty:"2 1/2 cups"}, {aisle:"Dairy", item:"Cream cheese", qty:"2 oz"}, {aisle:"Bulk / Baking", item:"Almond flour", qty:"1 3/4 cups"}, {aisle:"Dairy", item:"Butter", qty:"1/3 cup"}, {aisle:"Spices", item:"Cinnamon", qty:"1.5 tbsp"}], prep:"Make dough, chill, roll, and bake.", instructions: "1. Melt cheese and mix dough. Chill.\n2. Roll, fill with butter and cinnamon, slice.\n3. Bake at 325°F 25–30 min." },
+              { id: "raspberrytrifle", name: "Raspberry/Strawberry Cream Trifle", ingredients: [{aisle:"Dairy", item:"Eggs", qty:"6 (3 whites + 3 whole)"}, {aisle:"Bulk / Baking", item:"Almond flour", qty:"1 1/2 cups"}, {aisle:"Jelly / Baking", item:"Sugar-free jello", qty:"6 oz"}, {aisle:"Jelly / Baking", item:"Sugar-free vanilla pudding", qty:"1 large box"}, {aisle:"Produce", item:"Fresh berries", qty:"1 container"}], prep:"Bake sponge, set jello, layer.", instructions: "1. Bake almond flour sponge.\n2. Prepare jello and pudding.\n3. Layer sponge, jello, pudding, and berries." },
+              { id: "lemonpoundcake", name: "Lemon Pound Cake", ingredients: [{aisle:"Dairy", item:"Cream cheese", qty:"16 oz total"}, {aisle:"Dairy", item:"Butter", qty:"6 tbsp"}, {aisle:"Dairy", item:"Eggs", qty:"6"}, {aisle:"Bulk / Baking", item:"Almond flour", qty:"2 1/2 cups"}, {aisle:"Bulk / Baking", item:"Coconut flour", qty:"1/2 cup"}, {aisle:"Produce", item:"Lemon", qty:"juice and zest"}], prep:"Blend and bake in loaf or bundt.", instructions: "1. Blend cream cheese, butter, sweetener, eggs, flours, and lemon.\n2. Bake at 350°F 60–70 min. Cool and glaze." },
+              { id: "lemonbarcookies", name: "Lemon Bar Cookies", ingredients: [{aisle:"Bulk / Baking", item:"Almond flour", qty:"1 3/4 cups"}, {aisle:"Dairy", item:"Butter", qty:"1/4 cup + 2 tbsp"}, {aisle:"Dairy", item:"Eggs", qty:"2"}, {aisle:"Produce", item:"Lemon", qty:"juice and zest"}], prep:"Bake cookie cups and fill with curd.", instructions: "1. Bake almond flour cookie cups with wells.\n2. Make lemon curd over simmering water.\n3. Fill and chill." },
+              { id: "berryproteinballs", name: "Berry Cheesecake Protein Balls", ingredients: [{aisle:"Bulk / Baking", item:"Vanilla protein powder", qty:"1/2 cup"}, {aisle:"Bulk / Baking", item:"Coconut flour", qty:"4-6 tbsp"}, {aisle:"Dairy", item:"Cream cheese", qty:"6 tbsp"}, {aisle:"Produce", item:"Fresh berries", qty:"1/2 cup"}], prep:"Mix and roll.", instructions: "Mix dry ingredients, berries, and cream cheese. Roll into balls and chill." },
+              { id: "butterpecanicecream", name: "Butter Pecan Ice Cream", ingredients: [{aisle:"Dairy", item:"Fairlife milk", qty:"2/3 cup"}, {aisle:"Dairy", item:"Half-and-half", qty:"2/3 cup"}, {aisle:"Nuts", item:"Pecans", qty:"3 tbsp"}, {aisle:"Dairy", item:"Butter", qty:"1/2 tbsp"}], prep:"Toast pecans and churn.", instructions: "1. Toast pecans.\n2. Heat milk, cream, butter, and sweetener.\n3. Churn in ice cream maker with pecans." },
+              { id: "twixbars", name: "Keto Twix Bars", ingredients: [{aisle:"Bulk / Baking", item:"Almond flour", qty:"2 cups"}, {aisle:"Dairy", item:"Egg", qty:"1"}, {aisle:"Dairy", item:"Butter", qty:"1 cup total"}, {aisle:"Bulk / Baking", item:"Dark chocolate chips", qty:"1/3 cup"}], prep:"Layer shortbread, caramel, and chocolate.", instructions: "1. Bake almond flour shortbread base.\n2. Make caramel layer and freeze briefly.\n3. Pour chocolate topping and chill until firm." },
+              { id: "pumpkincreami", name: "Pumpkin Cheesecake Protein Ice Cream", ingredients: [{aisle:"Dairy", item:"Milk of choice", qty:"1 cup"}, {aisle:"Bulk / Baking", item:"Vanilla protein powder", qty:"1 scoop"}, {aisle:"Canned", item:"Pumpkin puree", qty:"1/2 cup"}, {aisle:"Dairy", item:"Cream cheese", qty:"2 oz optional"}], prep:"Blend, freeze 24 hrs, spin in Ninja Creami.", instructions: "1. Blend all ingredients.\n2. Freeze 24 hours.\n3. Spin in Ninja Creami." },
+              { id: "chocpbcreami", name: "Chocolate Peanut Butter Ice Cream", ingredients: [{aisle:"Dairy", item:"Milk of choice", qty:"1.5 cups"}, {aisle:"Jelly / Baking", item:"Sugar-free chocolate pudding mix", qty:"2 tbsp"}, {aisle:"Condiments", item:"Peanut butter", qty:"1-2 tbsp"}], prep:"Blend, freeze, spin, mix in peanut butter.", instructions: "1. Blend base ingredients.\n2. Freeze 24 hours.\n3. Spin in Ninja Creami and mix in peanut butter." }
+            ]
+          }
+        }
+      },
+      carnivore: {
+        name: "Dirty Carnivore",
+        type: "category",
+        categories: {
+          mains: {
+            name: "Main Dishes",
+            recipes: [
+              { id: "carn-steak", name: "Ribeye Steak", ingredients: [{aisle:"Meat", item:"Ribeye steaks", qty:"2"}, {aisle:"Spices", item:"Salt", qty:"to taste"}], prep:"Salt and sear or grill.", instructions: "Season with salt and sear or grill to desired doneness. Rest before serving." },
+              { id: "carn-burger", name: "Smash Burgers", ingredients: [{aisle:"Meat", item:"Ground beef", qty:"1.5 lbs"}, {aisle:"Meat / Cheese", item:"Cheese slices", qty:"optional"}], prep:"Smash thin and cook hot.", instructions: "Form thin patties and smash on a hot griddle. Cook until browned and add cheese if desired." },
+              { id: "mexicalichicken", name: "Mexicali Chicken", ingredients: [{aisle:"Meat", item:"Chicken tenders", qty:"3 lbs"}, {aisle:"Dairy", item:"Sour cream", qty:"1/2 cup"}, {aisle:"Produce", item:"Lime", qty:"1"}, {aisle:"Meat / Cheese", item:"Cheddar", qty:"2 cups"}, {aisle:"Spices", item:"Garlic powder, smoked paprika, cumin", qty:"as needed"}], prep:"Marinate at least 3 hours.", instructions: "1. Mix marinade and marinate chicken.\n2. Grill until 165°F.\n3. Top with cheddar and broil until melted. Serve with sour cream." },
+              { id: "steakeggs", name: "Steak and Eggs", ingredients: [{aisle:"Meat", item:"Chuck eye steak", qty:"enough for 2 meals"}, {aisle:"Dairy", item:"Butter", qty:"1 stick"}, {aisle:"Dairy", item:"Eggs", qty:"as needed"}, {aisle:"Produce", item:"Garlic & green onion", qty:"as needed"}, {aisle:"Spices", item:"Thyme & parsley", qty:"to taste"}], prep:"Sear steak then cook eggs in same pan.", instructions: "1. Season and sear steak pieces. Set aside.\n2. Brown butter with garlic and herbs.\n3. Return steak, push aside, and cook eggs in the pan. Top with green onions." },
+              { id: "chickensalad", name: "Chicken Salad", ingredients: [{aisle:"Meat", item:"Cooked chicken tenders", qty:"as needed"}, {aisle:"Condiments", item:"Mayonnaise", qty:"to taste"}, {aisle:"Spices", item:"Italian seasoning", qty:"to taste"}, {aisle:"Condiments", item:"Sugar-free strawberry jam", qty:"optional"}], prep:"Mix cooked chicken with mayo.", instructions: "Shred cooked chicken and mix with mayo and Italian seasoning. Optional jam on top." },
+              { id: "mcgriddle", name: "McGriddle Sandwiches", ingredients: [{aisle:"Dairy", item:"Eggs", qty:"8"}, {aisle:"Dairy", item:"Cream cheese", qty:"8 oz"}, {aisle:"Bulk / Baking", item:"Protein powder", qty:"1 scoop"}, {aisle:"Meat", item:"Breakfast sausage", qty:"as needed"}, {aisle:"Meat / Cheese", item:"Sliced cheese", qty:"as needed"}], prep:"Make waffle base and assemble.", instructions: "1. Mix eggs, cream cheese, protein, and sweetener. Cook in waffle iron.\n2. Assemble with sausage, cheese, and fried eggs." },
+              { id: "greekchicken", name: "Greek Chicken Dinner", ingredients: [{aisle:"Meat", item:"Chicken tenders", qty:"3 lbs"}, {aisle:"Condiments", item:"Greek dressing", qty:"for marinade"}, {aisle:"Meat / Cheese", item:"Feta", qty:"as needed"}, {aisle:"Dairy", item:"Sour cream", qty:"for tzatziki"}], prep:"Marinate chicken.", instructions: "1. Marinate chicken in Greek dressing and grill.\n2. Serve with carnivore flatbread and tzatziki." },
+              { id: "pizzabake", name: "Pizza Bake", ingredients: [{aisle:"Meat / Cheese", item:"Mozzarella", qty:"as needed"}, {aisle:"Meat", item:"Pepperoni", qty:"as needed"}, {aisle:"Meat / Cheese", item:"Parmesan", qty:"as needed"}], prep:"Layer and bake.", instructions: "Layer cheese and pepperoni. Bake until melted and bubbly." },
+              { id: "calzones", name: "Calzones", ingredients: [{aisle:"Meat", item:"Ground beef", qty:"3 lbs"}, {aisle:"Meat", item:"Pepperoni", qty:"8 oz"}, {aisle:"Meat / Cheese", item:"Mozzarella", qty:"4 cups"}, {aisle:"Spices", item:"BBQ spice rub", qty:"2 tbsp"}], prep:"Form and chill before baking.", instructions: "1. Mix ground beef with eggs and rub. Fill with pepperoni and cheese.\n2. Chill at least 1 hour. Bake at 375°F then top with more cheese and broil." },
+              { id: "greeksteak", name: "Greek Steak", ingredients: [{aisle:"Meat", item:"Top sirloin", qty:"3 lbs"}, {aisle:"Oils", item:"Olive oil", qty:"3/8 cup"}, {aisle:"Produce", item:"Lemon", qty:"juice and zest"}, {aisle:"Spices", item:"Oregano, paprika, cumin", qty:"as needed"}], prep:"Marinate 4–6 hours or overnight.", instructions: "1. Whisk marinade and marinate steak.\n2. Grill to desired doneness. Serve with tzatziki." },
+              { id: "friedrice", name: "Carnivore Fried Rice", ingredients: [{aisle:"Meat", item:"Chicken tenders", qty:"3 lbs"}, {aisle:"Dairy", item:"Eggs", qty:"12"}, {aisle:"Produce", item:"Green onions", qty:"as needed"}, {aisle:"Condiments", item:"Soy sauce", qty:"to taste"}], prep:"Cook chicken then scramble eggs in same pan.", instructions: "1. Cook chicken in bacon grease with garlic.\n2. Remove and scramble eggs. Combine and season." },
+              { id: "bbqchickenpizza", name: "BBQ Chicken Pizza", ingredients: [{aisle:"Meat", item:"Chicken", qty:"as needed"}, {aisle:"Meat", item:"Bacon", qty:"as needed"}, {aisle:"Meat / Cheese", item:"Cheddar & Italian blend", qty:"as needed"}, {aisle:"Produce", item:"Green onion", qty:"as needed"}], prep:"Make crust and top.", instructions: "Build on carnivore flatbread or chaffle base. Top with chicken, bacon, cheese, and green onion. Bake until melted." }
+            ]
+          },
+          sides: {
+            name: "Sides",
+            recipes: [
+              { id: "carn-eggs", name: "Scrambled Eggs", ingredients: [{aisle:"Dairy", item:"Eggs", qty:"6"}, {aisle:"Dairy", item:"Butter", qty:"2 tbsp"}], prep:"Scramble in butter.", instructions: "Scramble eggs in butter until just set." },
+              { id: "breakfasttaco", name: "Breakfast Taco Bowl", ingredients: [{aisle:"Meat", item:"Ground beef or steak", qty:"as needed"}, {aisle:"Meat / Cheese", item:"Cheddar", qty:"as needed"}, {aisle:"Dairy", item:"Eggs", qty:"as needed"}, {aisle:"Dairy", item:"Sour cream", qty:"as needed"}], prep:"Cook meat and eggs.", instructions: "Cook seasoned meat and eggs. Serve in a bowl with cheese and sour cream." },
+              { id: "jalapenobreadsticks", name: "Jalapeno and Bacon Breadsticks", ingredients: [{aisle:"Meat / Cheese", item:"Mozzarella", qty:"2 cups"}, {aisle:"Meat / Cheese", item:"Parmesan", qty:"1/2 cup"}, {aisle:"Dairy", item:"Eggs", qty:"2"}, {aisle:"Meat", item:"Bacon", qty:"cooked and chopped"}, {aisle:"Produce", item:"Jalapeno", qty:"optional"}], prep:"Mix and bake flat.", instructions: "1. Mix cheeses, eggs, bacon, and optional jalapeno.\n2. Press on baking sheet and bake at 350°F for 20 min." },
+              { id: "frencheggs", name: "French Eggs", ingredients: [{aisle:"Dairy", item:"Eggs", qty:"as needed"}, {aisle:"Meat / Cheese", item:"Parmesan", qty:"as needed"}, {aisle:"Dairy", item:"Heavy cream", qty:"1 tbsp per egg"}], prep:"Cook in waffle iron.", instructions: "Layer parmesan, egg, and cream in a buttered waffle iron. Cook until set and golden." }
+            ]
+          },
+          desserts: {
+            name: "Desserts",
+            recipes: [
+              { id: "carn-custard", name: "Egg Custard", ingredients: [{aisle:"Dairy", item:"Eggs", qty:"4"}, {aisle:"Dairy", item:"Heavy cream", qty:"1 cup"}], prep:"Bake in water bath.", instructions: "Whisk eggs and cream with sweetener. Bake in a water bath until set." },
+              { id: "cremebruleebars", name: "Crème Brûlée Bars", ingredients: [{aisle:"Dairy", item:"Heavy cream", qty:"2 cups"}, {aisle:"Dairy", item:"Egg yolks", qty:"4"}, {aisle:"Jelly / Baking", item:"Sugar-free pudding mix", qty:"1 oz"}, {aisle:"Jelly / Baking", item:"Unflavored gelatin", qty:"1 tbsp"}], prep:"Make custard and chill overnight. Torch to serve.", instructions: "1. Bloom gelatin. Heat cream and dissolve gelatin.\n2. Temper yolks and thicken with pudding mix.\n3. Chill in pan until firm. Slice and torch sweetener on top." },
+              { id: "pumpkinpie", name: "Pumpkin Pie", ingredients: [{aisle:"Dairy", item:"Eggs", qty:"8"}, {aisle:"Dairy", item:"Cream cheese", qty:"8 oz"}, {aisle:"Dairy", item:"Butter", qty:"8 tbsp"}, {aisle:"Spices", item:"Pumpkin pie spice", qty:"3 tsp"}], prep:"Blend and bake.", instructions: "1. Blend all ingredients.\n2. Bake at 325°F covered 30 min, then uncovered until set. Serve with whipped topping." },
+              { id: "caramelpudding", name: "Protein Caramel Pudding", ingredients: [{aisle:"Dairy", item:"Cottage cheese", qty:"16 oz"}, {aisle:"Dairy", item:"Butter", qty:"1/4 cup"}, {aisle:"Dairy", item:"Heavy cream or milk", qty:"1/4 cup"}], prep:"Blend custard and drizzle caramel.", instructions: "1. Blend cottage cheese with sweetener.\n2. Make quick caramel sauce.\n3. Portion and drizzle caramel." },
+              { id: "proteincheesecake", name: "Protein Cheesecakes", ingredients: [{aisle:"Dairy", item:"Cottage cheese", qty:"2 cups"}, {aisle:"Dairy", item:"Greek yogurt", qty:"1 container"}, {aisle:"Bulk / Baking", item:"Protein powder", qty:"1 scoop"}, {aisle:"Jelly / Baking", item:"Sugar-free cheesecake pudding", qty:"1 tbsp"}], prep:"Blend and chill.", instructions: "Blend all ingredients until smooth. Optional jam and whipped topping." },
+              { id: "caramelbrownies", name: "Caramel Fudge Brownies", ingredients: [{aisle:"Dairy", item:"Cream cheese", qty:"9 oz"}, {aisle:"Dairy", item:"Butter", qty:"1/2 cup + 1 tbsp"}, {aisle:"Dairy", item:"Eggs", qty:"4 + 3 yolks"}, {aisle:"Bulk / Baking", item:"Cocoa powder", qty:"1/2 cup + 1 tbsp"}], prep:"Mix and bake.", instructions: "1. Beat cream cheese and butter. Mix in remaining ingredients.\n2. Bake at 325°F 25–30 min. Chill before slicing." },
+              { id: "bananacake", name: "Chocolate Covered Banana Cake", ingredients: [{aisle:"Dairy", item:"Eggs", qty:"8"}, {aisle:"Dairy", item:"Cream cheese", qty:"6 oz"}, {aisle:"Dairy", item:"Heavy cream", qty:"1/4 cup"}, {aisle:"Bulk / Baking", item:"Banana protein powder", qty:"1 scoop"}, {aisle:"Jelly / Baking", item:"Sugar-free chocolate pudding", qty:"1 box"}], prep:"Separate eggs, fold whites, bake, and ice.", instructions: "1. Whip egg whites. Mix yolk base with cream cheese and protein.\n2. Fold whites in. Bake at 350°F. Cool and spread chocolate pudding icing." },
+              { id: "lemoncreme", name: "Lemon Yogurt Crème", ingredients: [{aisle:"Dairy", item:"Greek yogurt or sour cream", qty:"1 cup"}, {aisle:"Dairy", item:"Heavy cream or half-and-half", qty:"1/2 cup"}, {aisle:"Jelly / Baking", item:"Unflavored gelatin", qty:"1 packet"}, {aisle:"Produce", item:"Lemon juice", qty:"1 tbsp"}], prep:"Bloom gelatin and chill.", instructions: "1. Bloom and dissolve gelatin.\n2. Whisk with yogurt, cream, lemon, and sweetener. Chill until set." },
+              { id: "caramelapplecreami", name: "Caramel Apple Ice Cream", ingredients: [{aisle:"Dairy", item:"Milk of choice", qty:"1.5 cups"}, {aisle:"Jelly / Baking", item:"Sugar-free butterscotch pudding", qty:"1 tbsp"}, {aisle:"Bulk / Baking", item:"Apple drink packet", qty:"1"}, {aisle:"Dairy", item:"Butter", qty:"1/4 cup for crumble"}], prep:"Freeze 24 hrs and spin. Add crumble when serving.", instructions: "1. Blend base and freeze 24 hours.\n2. Spin in Ninja Creami.\n3. Make butter-protein crumble and top." }
+            ]
+          }
+        }
+      }
+    };
+    const menuSelect = document.getElementById('menuSelect');
+    const holidaySelect = document.getElementById('holidaySelect');
+    const holidayContainer = document.getElementById('holidaySelectContainer');
+    const categorySelect = document.getElementById('categorySelect');
+    const categoryContainer = document.getElementById('categorySelectContainer');
+    const recipeList = document.getElementById('recipeList');
+    const output = document.getElementById('output');
+
+    function loadMenu() {
+      const menu = menus[menuSelect.value];
+      if (menu.type === "holiday") {
+        holidayContainer.style.display = 'block';
+        categoryContainer.style.display = 'none';
+        holidaySelect.innerHTML = Object.entries(menu.holidays).map(([key, h]) => 
+          `<option value="${key}">${h.name}</option>`
+        ).join('');
+        loadHoliday();
+      } else if (menu.type === "category") {
+        holidayContainer.style.display = 'none';
+        categoryContainer.style.display = 'block';
+        loadCategory();
+      } else {
+        holidayContainer.style.display = 'none';
+        categoryContainer.style.display = 'none';
+        recipeList.innerHTML = '<p>No data yet.</p>';
+      }
+    }
+
+    function loadHoliday() {
+      const menu = menus[menuSelect.value];
+      if (!menu.holidays || Object.keys(menu.holidays).length === 0) {
+        recipeList.innerHTML = '<p>No holiday recipes loaded yet.</p>';
+        return;
+      }
+      const holiday = menu.holidays[holidaySelect.value];
+      if (!holiday || !holiday.recipes) {
+        recipeList.innerHTML = '<p>No recipes for this holiday.</p>';
+        return;
+      }
+      renderRecipes(holiday.recipes);
+    }
+
+    function loadCategory() {
+      const menu = menus[menuSelect.value];
+      const catKey = categorySelect.value;
+      let recipes = [];
+      if (catKey === "all") {
+        Object.values(menu.categories).forEach(c => recipes = recipes.concat(c.recipes));
+      } else {
+        recipes = menu.categories[catKey].recipes;
+      }
+      renderRecipes(recipes);
+    }
+
+    function renderRecipes(recipes) {
+      recipeList.innerHTML = recipes.map(r => `
+        <div class="recipe-card" onclick="toggleDetail('${r.id}')">
+          <img class="recipe-thumb" src="${r.image || 'https://placehold.co/70x70/f0f0f0/999?text=Food'}" alt="${r.name}">
+          <label onclick="event.stopPropagation()" style="flex:1;">
+            <input type="checkbox" value="${r.id}" checked>
+            <strong>${r.name}</strong>
+          </label>
+          <span style="font-size:0.8rem; color:#666; white-space:nowrap;">
+            Cook on: 
+            <select class="day-select" data-recipe="${r.id}" onclick="event.stopPropagation()" style="padding:0.2rem;">
+              <option value="">Any / Unassigned</option>
+              <option value="0">Sunday</option>
+              <option value="1">Monday</option>
+              <option value="2">Tuesday</option>
+              <option value="3">Wednesday</option>
+              <option value="4">Thursday</option>
+              <option value="5">Friday</option>
+              <option value="6">Saturday</option>
+            </select>
+            <br>
+            People: 
+            <input type="number" class="people-input" data-recipe="${r.id}" value="4" min="1" max="12" style="width:40px; padding:0.2rem;" onclick="event.stopPropagation()">
+            <label><input type="checkbox" class="leftovers-input" data-recipe="${r.id}" checked onclick="event.stopPropagation()"> Leftovers</label>
+          </span>
+          <span style="color:#c45c26; font-size:0.9rem;">View ▾</span>
+        </div>
+        <div id="detail-${r.id}" class="recipe-detail">
+          ${r.image ? `<img src="${r.image}" alt="${r.name}">` : '<p><em>Image placeholder.</em></p>'}
+          <h3>${r.name}</h3>
+          <p><em>Base recipe is written for about 4 people. Adjust people and leftovers above — extra servings become leftovers for later meals.</em></p>
+          <h4>Ingredients</h4>
+          <ul>${r.ingredients.map(i => `<li>${i.qty} ${i.item}</li>`).join('')}</ul>
+          <h4>Instructions</h4>
+          <pre style="white-space:pre-wrap; font-family:inherit;">${r.instructions || 'Instructions will appear here.'}</pre>
+          <p><strong>Prep note:</strong> ${r.prep || 'N/A'}</p>
+        </div>
+      `).join('');
+    }
+
+    function toggleDetail(id) {
+      const el = document.getElementById('detail-' + id);
+      el.classList.toggle('active');
+    }
+
+    function generatePlan() {
+      const menu = menus[menuSelect.value];
+      let recipes = [];
+      let listTitle = menu.name;
+      if (menu.type === "holiday") {
+        const holiday = menu.holidays[holidaySelect.value];
+        if (!holiday || !holiday.recipes) {
+          output.innerHTML = '<div class="section"><p>No holiday data available yet.</p></div>';
+          return;
+        }
+        recipes = holiday.recipes;
+        listTitle = holiday.name;
+      } else if (menu.type === "category") {
+        const catKey = categorySelect.value;
+        if (catKey === "all") {
+          Object.values(menu.categories).forEach(c => recipes = recipes.concat(c.recipes));
+          listTitle = menu.name + " (All)";
+        } else {
+          recipes = menu.categories[catKey].recipes;
+          listTitle = menu.categories[catKey].name;
+        }
+      }
+      const selected = [...document.querySelectorAll('#recipeList input:checked')].map(cb => cb.value);
+      const chosen = recipes.filter(r => selected.includes(r.id));
+
+      // ... rest of generatePlan continues with chosen recipes
+      // (allergy, budget, servings, scaling logic remains the same)
+
+      const allergies = [...document.querySelectorAll('#allergySection input:checked')].map(cb => cb.value);
+      const budget = parseFloat(document.getElementById('budgetInput').value) || 0;
+      const baseServings = 4;
+
+      // Demo prices (rough averages for base 4 servings)
+      const priceMap = {
+        "ham": 35, "brussels": 5, "shortcake": 12, "tunacado": 8, "stuffed": 6, "salad": 15, "crackers": 8, "meringue": 10, "squash": 12, "carrot": 14,
+        "burgers": 18, "chips": 4, "bars": 12, "pulled": 16, "brownie": 8, "tuna": 10, "burnt": 8, "peach": 14, "fajitas": 20, "tamalitos": 6, "pretzels": 8,
+        "applebites": 8, "alfredo": 18, "salad2": 10, "chicken": 12, "cauli": 8, "rolls": 10, "soup": 14, "crisp": 10, "turkey": 25, "tart": 12, "casserole": 10, "sprouts": 6, "rolls2": 8, "sandwich": 10,
+        "roast": 28, "pizza": 8, "hash": 5, "fudge": 12, "chickenxmas": 14, "squashxmas": 6, "parfait": 10, "hamxmas": 18, "pao": 8, "ornaments": 6
+      };
+
+      const byAisle = {};
+      const flags = [];
+      let itemIndex = 0;
+      chosen.forEach(r => {
+        const peopleInput = document.querySelector(`.people-input[data-recipe="${r.id}"]`);
+        const leftoversInput = document.querySelector(`.leftovers-input[data-recipe="${r.id}"]`);
+        const people = peopleInput ? (parseInt(peopleInput.value) || 4) : 4;
+        const wantLeftovers = leftoversInput ? leftoversInput.checked : true;
+        // Base is ~4 people. Leftovers roughly doubles the amount for later meals.
+        const desiredServings = wantLeftovers ? people * 2 : people;
+        const scale = desiredServings / baseServings;
+        const recipePrice = (priceMap[r.id] || 10) * scale;
+        const perItem = Math.round((recipePrice / r.ingredients.length) * 100) / 100;
+        r.ingredients.forEach(ing => {
+          let note = "";
+          const itemLower = (ing.item + " " + ing.aisle).toLowerCase();
+          if (allergies.includes("dairy") && (itemLower.includes("dairy") || itemLower.includes("cream") || itemLower.includes("cheese") || itemLower.includes("butter") || itemLower.includes("yogurt") || itemLower.includes("mascarpone") || itemLower.includes("ricotta"))) {
+            note = " <strong style='color:#c45c26'>[DAIRY - swap: coconut cream, dairy-free cheese, olive oil]</strong>";
+            flags.push(`${ing.item} in ${r.name}`);
+          }
+          if (allergies.includes("nuts") && (itemLower.includes("almond") || itemLower.includes("pecan") || itemLower.includes("nut") || itemLower.includes("hazelnut") || itemLower.includes("pistachio") || itemLower.includes("macadamia"))) {
+            note = " <strong style='color:#c45c26'>[NUTS - swap: sunflower seed flour, coconut flour, omit]</strong>";
+            flags.push(`${ing.item} in ${r.name}`);
+          }
+          if (allergies.includes("soy") && (itemLower.includes("soy") || itemLower.includes("tofu"))) {
+            note = " <strong style='color:#c45c26'>[SOY]</strong>";
+            flags.push(`${ing.item} in ${r.name}`);
+          }
+          if (allergies.includes("eggs") && (itemLower.includes("egg"))) {
+            note = " <strong style='color:#c45c26'>[EGGS - swap: flax egg or omit in some recipes]</strong>";
+            flags.push(`${ing.item} in ${r.name}`);
+          }
+
+          // Normalize item name for combining
+          const key = ing.item.toLowerCase().trim();
+          const aisle = ing.aisle || "Other";
+          if (!byAisle[aisle]) byAisle[aisle] = {};
+          if (!byAisle[aisle][key]) {
+            byAisle[aisle][key] = {
+              item: ing.item,
+              totalNum: 0,
+              unit: "",
+              qtyParts: [],
+              price: 0,
+              note: note,
+              recipes: []
+            };
+          }
+          // Scale and parse quantity
+          let scaledQty = ing.qty;
+          const numMatch = String(ing.qty).match(/^([\d.]+)\s*(.*)/);
+          if (numMatch) {
+            const num = parseFloat(numMatch[1]) * scale;
+            const unitPart = numMatch[2].trim();
+            scaledQty = `${Math.round(num * 10) / 10}${unitPart ? " " + unitPart : ""}`;
+            byAisle[aisle][key].totalNum += num;
+            if (!byAisle[aisle][key].unit && unitPart) byAisle[aisle][key].unit = unitPart;
+          } else if (scale !== 1) {
+            scaledQty = `${scale.toFixed(1)}× ${ing.qty}`;
+          }
+          byAisle[aisle][key].qtyParts.push(scaledQty);
+          byAisle[aisle][key].price += perItem;
+          if (note && !byAisle[aisle][key].note) byAisle[aisle][key].note = note;
+          if (!byAisle[aisle][key].recipes.includes(r.name)) byAisle[aisle][key].recipes.push(r.name);
+        });
+      });
+
+      // Convert aggregated items to display format
+      const groceryByAisle = {};
+      Object.entries(byAisle).forEach(([aisle, items]) => {
+        groceryByAisle[aisle] = Object.values(items).map(i => {
+          let qtyDisplay = i.qtyParts.join(" + ");
+          if (i.totalNum > 0) {
+            const rounded = Math.round(i.totalNum * 10) / 10;
+            qtyDisplay = `${rounded}${i.unit ? " " + i.unit : ""}`;
+          }
+          return {
+            text: `${qtyDisplay} ${i.item}${i.note} <em>(for ${i.recipes.join(", ")})</em>`,
+            price: Math.round(i.price * 100) / 100,
+            id: `item-${itemIndex++}`
+          };
+        });
+      });
+
+      const prepNotes = chosen.map(r => `<li><strong>${r.name}:</strong> ${r.prep}</li>`).join('');
+      const allergyNote = flags.length ? `<p><strong>Allergy flags (${allergies.join(", ")}):</strong> ${flags.length} items noted above. Full recipe rewrites with AI can be added next.</p>` : "";
+
+      let groceryHTML = Object.entries(groceryByAisle).map(([aisle, items]) => `
+        <div class="aisle">
+          <h3>${aisle}</h3>
+          <ul style="list-style:none; padding-left:0;">
+            ${items.map(i => `
+              <li style="margin:0.3rem 0;">
+                <label>
+                  <input type="checkbox" class="grocery-item" data-price="${i.price}" checked onchange="updateTotal()">
+                  ${i.text} <span style="color:#666;">(~$${i.price.toFixed(2)})</span>
+                </label>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      `).join('');
+
+      output.innerHTML = `
+        <div class="section">
+          <h2>Grocery List — ${listTitle}</h2>
+          <div class="grocery">${groceryHTML}</div>
+          <div id="totalDisplay" style="margin-top:1rem; font-weight:bold; font-size:1.1rem;"></div>
+          <div id="budgetWarning" style="color:#c45c26; font-weight:bold; margin-top:0.5rem;"></div>
+          ${allergyNote}
+        </div>
+        <div class="section">
+          <h2>Meal Prep Notes</h2>
+          <div class="prep">
+            <ul>${prepNotes}</ul>
+            <p><strong>General tip from your docs:</strong> Shop on Day 7, prep on Day 1. Add prep tasks to your calendar.</p>
+          </div>
+        </div>
+      `;
+      updateTotal();
+      renderWeekView();
+    }
+
+    // Safe storage that works even in sandboxed previews
+    const safeStorage = {
+      _mem: {},
+      getItem(key) {
+        try { return localStorage.getItem(key); } catch (e) { return this._mem[key] || null; }
+      },
+      setItem(key, value) {
+        try { localStorage.setItem(key, value); } catch (e) { this._mem[key] = value; }
+      },
+      removeItem(key) {
+        try { localStorage.removeItem(key); } catch (e) { delete this._mem[key]; }
+      }
+    };
+
+    function saveWeek() {
+      const menu = menus[menuSelect.value];
+      const selected = [...document.querySelectorAll('#recipeList input:checked')].map(cb => {
+        const peopleInput = document.querySelector(`.people-input[data-recipe="${cb.value}"]`);
+        const leftoversInput = document.querySelector(`.leftovers-input[data-recipe="${cb.value}"]`);
+        const people = peopleInput ? (parseInt(peopleInput.value) || 4) : 4;
+        const wantLeftovers = leftoversInput ? leftoversInput.checked : true;
+        const servings = wantLeftovers ? people * 2 : people;
+        return {
+          id: cb.value,
+          people,
+          leftovers: wantLeftovers,
+          servings
+        };
+      });
+      if (selected.length === 0) {
+        alert("Select at least one meal first.");
+        return;
+      }
+      const plan = {
+        menu: menuSelect.value,
+        holiday: menu.type === "holiday" ? holidaySelect.value : null,
+        category: menu.type === "category" ? categorySelect.value : null,
+        recipes: selected,
+        savedAt: new Date().toISOString()
+      };
+      safeStorage.setItem("currentWeekPlan", JSON.stringify(plan));
+      renderMyWeek();
+      renderWeekView();
+      alert("This week's plan has been saved. You can come back to it anytime.");
+    }
+
+    function renderMyWeek() {
+      const raw = safeStorage.getItem("currentWeekPlan");
+      const myWeekDiv = document.getElementById("myWeekSection");
+      if (!raw) {
+        myWeekDiv.innerHTML = "<p>No saved plan yet. Generate a grocery list and click “Save This Week’s Plan.”</p>";
+        return;
+      }
+      const plan = JSON.parse(raw);
+      const menu = menus[plan.menu];
+      let allRecipes = [];
+      if (menu.type === "holiday" && plan.holiday) {
+        allRecipes = menu.holidays[plan.holiday].recipes;
+      } else if (menu.type === "category") {
+        Object.values(menu.categories).forEach(c => allRecipes = allRecipes.concat(c.recipes));
+      }
+      const chosen = plan.recipes.map(sr => {
+        const r = allRecipes.find(rec => rec.id === sr.id);
+        return r ? { ...r, servings: sr.servings } : null;
+      }).filter(Boolean);
+
+      myWeekDiv.innerHTML = `
+        <h3>Your Saved Week</h3>
+        <p><em>Saved ${new Date(plan.savedAt).toLocaleDateString()}</em></p>
+        <ul>
+          ${chosen.map((r, i) => `<li><strong>${i + 1}. ${r.name}</strong> — ${r.people || 4} people${r.leftovers ? " + leftovers" : ""}<br><small>${r.prep || ""}</small></li>`).join("")}
+        </ul>
+        <p>Come back anytime to see what’s next. Mark meals cooked mentally or just scroll this list.</p>
+      `;
+    }
+
+    function startNewWeek() {
+      if (confirm("Start a new week? This clears the current saved plan.")) {
+        safeStorage.removeItem("currentWeekPlan");
+        renderMyWeek();
+        alert("Ready for a new week. Select new meals and generate a list.");
+      }
+    }
+
+    function updateTotal() {
+      const checked = [...document.querySelectorAll('.grocery-item:checked')];
+      const total = checked.reduce((sum, cb) => sum + parseFloat(cb.dataset.price), 0);
+      const budget = parseFloat(document.getElementById('budgetInput').value) || 0;
+      const display = document.getElementById('totalDisplay');
+      const warning = document.getElementById('budgetWarning');
+      if (display) {
+        display.textContent = `Estimated total (checked items only): $${total.toFixed(2)}`;
+        if (total > budget) {
+          warning.textContent = `⚠️ Over budget by $${(total - budget).toFixed(2)}`;
+        } else {
+          warning.textContent = `✅ Within budget ($${ (budget - total).toFixed(2)} remaining)`;
+        }
+      }
+    }
+
+    function renderWeekView() {
+      const startDay = parseInt(document.getElementById('weekStartDay').value) || 1;
+      const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+      const weekDaysDiv = document.getElementById('weekDays');
+
+      // Collect assigned meals by day
+      const byDay = {};
+      document.querySelectorAll('#recipeList input:checked').forEach(cb => {
+        const daySel = document.querySelector(`.day-select[data-recipe="${cb.value}"]`);
+        const dayVal = daySel ? daySel.value : '';
+        const nameEl = cb.closest('.recipe-card')?.querySelector('strong');
+        const name = nameEl ? nameEl.textContent : cb.value;
+        if (dayVal !== '') {
+          if (!byDay[dayVal]) byDay[dayVal] = [];
+          byDay[dayVal].push(name);
+        }
+      });
+
+      const unassigned = [...document.querySelectorAll('#recipeList input:checked')].filter(cb => {
+        const daySel = document.querySelector(`.day-select[data-recipe="${cb.value}"]`);
+        return !daySel || daySel.value === '';
+      }).map(cb => {
+        const nameEl = cb.closest('.recipe-card')?.querySelector('strong');
+        return nameEl ? nameEl.textContent : cb.value;
+      });
+
+      let html = '';
+      for (let i = 0; i < 7; i++) {
+        const dayIndex = (startDay + i) % 7;
+        const dayName = days[dayIndex];
+        const assigned = byDay[dayIndex] || [];
+        const meal = assigned.length ? assigned.join(', ') : (unassigned[i] || 'Open / Leftovers');
+        const hasMeal = assigned.length > 0 || unassigned[i];
+        const leftoverNote = !hasMeal ? '<p style="color:#2c7a4f; margin:0.3rem 0;"><strong>Leftovers or open day</strong></p>' : '';
+        const prepNote = hasMeal
+          ? '<div class="prep" style="margin-top:0.5rem;"><strong>Prep today:</strong> Gather ingredients and do any make-ahead steps for this meal.</div>'
+          : '<div class="prep" style="margin-top:0.5rem;"><strong>Prep today:</strong> Light day — reheat leftovers or prep for the next cook day.</div>';
+
+        html += `
+          <div class="section" style="margin:0.75rem 0; padding:0.75rem;">
+            <h3 style="margin:0 0 0.4rem;">${dayName}</h3>
+            <p style="margin:0.2rem 0;"><strong>Meal:</strong> ${meal}</p>
+            ${leftoverNote}
+            ${prepNote}
+          </div>
+        `;
+      }
+      weekDaysDiv.innerHTML = html;
+      document.getElementById('weekViewSection').style.display = 'block';
+    }
+
+    menuSelect.addEventListener('change', loadMenu);
+    holidaySelect.addEventListener('change', loadHoliday);
+    categorySelect.addEventListener('change', loadCategory);
+    loadMenu();
+    renderMyWeek();
+
+  </script>
+</body>
+</html>
