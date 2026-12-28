@@ -123,7 +123,7 @@
     <label>Menu: </label>
     <select id="menuSelect">
       <option value="holiday">Keto Holiday Meal Plan</option>
-      <option value="keto">Keto Meal Plan (2025) — by category</option>
+      <option value="keto">Keto Meal Plan — by category</option>
       <option value="carnivore">Dirty Carnivore Meal Plan — by category</option>
     </select>
   </div>
@@ -450,7 +450,10 @@ christmas: {
     }
 
     function renderRecipes(recipes) {
-      recipeList.innerHTML = recipes.map(r => `
+      const isOwner = new URLSearchParams(window.location.search).get('owner') === '1';
+      const freeLimit = 10;
+      const displayRecipes = isOwner ? recipes : recipes.slice(0, freeLimit);
+      recipeList.innerHTML = displayRecipes.map(r => `
         <div class="recipe-card" onclick="toggleDetail('${r.id}')">
           <img class="recipe-thumb" src="${r.image || 'https://placehold.co/70x70/f0f0f0/999?text=Food'}" alt="${r.name}">
           <label onclick="event.stopPropagation()" style="flex:1;">
