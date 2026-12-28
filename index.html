@@ -110,9 +110,11 @@
   </div>
 
   <div class="access-banner">
-    <h3>Free Version • Unlock the full lifestyle plan</h3>
-    <p style="margin:0.4rem 0 1rem; font-size:0.95rem; color:var(--muted);">Build up to 1 week of meals free at a time — grocery list, meal prep, and meal plan. Plenty of recipes to choose from. All Dirty Carnivore recipes are also keto-friendly.<br><br>
-    Upgrade to Paid to unlock the full Library. Premium saves your plans digitally and gives the full 16 week reset.</p>
+    <h3 style="font-weight:600;">3 Versions To Choose From</h3>
+    <p style="margin:0.3rem 0 1rem; font-size:0.9rem; color:var(--muted);"><em>Note: all Dirty Carnivore recipes are also keto-friendly.</em></p>
+    <p style="margin:0.5rem 0;"><strong>Free Version:</strong> Build and print a 1-week meal plan at a time. Comes with the grocery list and prep section. New recipes drop weekly; older ones move into the paid version. Choose from up to 10 main meals, 6 sides, and 6 desserts.</p>
+    <p style="margin:0.5rem 0;"><strong>Paid Version:</strong> Unlocks the full library of recipes, including Holidays. Build and print your meal plan along with the grocery list and prep section.</p>
+    <p style="margin:0.5rem 0 1rem;"><strong>Premium Version:</strong> Saves your plans digitally and gives the full 16-week reset. Start building your family’s rotation of meals and save them for future use.</p>
     <div style="margin-top:0.75rem;">
       <a href="https://stan.store/SummersStrongBites/p/full-recipe-library--unlimited-weekly-plans" target="_blank" style="display:inline-block; background:var(--accent); color:white; padding:0.65rem 1.4rem; border-radius:999px; text-decoration:none; margin:0.3rem; font-weight:500;">Upgrade to Paid</a>
       <a href="https://stan.store/SummersStrongBites/p/complete-lifestyle-plan--16week-full-reset" target="_blank" style="display:inline-block; background:var(--olive); color:white; padding:0.65rem 1.4rem; border-radius:999px; text-decoration:none; margin:0.3rem; font-weight:500;">Upgrade to Premium</a>
@@ -122,7 +124,6 @@
   <div class="menu-select">
     <label>Menu: </label>
     <select id="menuSelect">
-      <option value="holiday">Keto Holiday Meal Plan</option>
       <option value="keto">Keto Meal Plan — by category</option>
       <option value="carnivore">Dirty Carnivore Meal Plan — by category</option>
     </select>
@@ -172,6 +173,7 @@
     <div id="recipeList" class="recipe-list"></div>
     <button onclick="generatePlan()">Generate Grocery List & Prep Plan</button>
     <button onclick="saveWeek()" style="background:#2c7a4f; margin-left:0.5rem;">Save This Week’s Plan</button>
+    <p class="note" style="margin-top:0.5rem;">Free version: saving only lasts while this tab is open. Closing the tab clears it. Upgrade to Premium to save plans digitally.</p>
     <button onclick="startNewWeek()" style="background:#666; margin-left:0.5rem;">Start New Week</button>
   </div>
 
@@ -206,7 +208,15 @@
   <p class="note">Minimalistic Mediterranean-style prototype. Free preview shows the core experience; paid tiers unlock the full recipe library, unlimited week planning, and the 16-week Full Reset cycle.</p>
 
   <script>
-    // Structured data from Keto Holiday Meal Plan, organized by holiday (more complete ingredients)
+    // Show holiday menu only for owner
+    if (new URLSearchParams(window.location.search).get('owner') === '1') {
+      const menuSelect = document.getElementById('menuSelect');
+      const holidayOpt = document.createElement('option');
+      holidayOpt.value = 'holiday';
+      holidayOpt.textContent = 'Keto Holiday Meal Plan';
+      menuSelect.insertBefore(holidayOpt, menuSelect.firstChild);
+    }
+
     const menus = {
       holiday: {
         name: "Keto Holiday",
@@ -366,16 +376,18 @@ christmas: {
               { id: "calzones", name: "Calzones", ingredients: [{aisle:"Meat", item:"Ground beef", qty:"3 lbs"}, {aisle:"Meat", item:"Pepperoni", qty:"8 oz"}, {aisle:"Meat / Cheese", item:"Mozzarella", qty:"4 cups"}, {aisle:"Spices", item:"BBQ spice rub", qty:"2 tbsp"}], prep:"Form and chill before baking.", instructions: "1. Mix ground beef with eggs and rub. Fill with pepperoni and cheese.\n2. Chill at least 1 hour. Bake at 375°F then top with more cheese and broil." },
               { id: "greeksteak", name: "Greek Steak", ingredients: [{aisle:"Meat", item:"Top sirloin", qty:"3 lbs"}, {aisle:"Oils", item:"Olive oil", qty:"3/8 cup"}, {aisle:"Produce", item:"Lemon", qty:"juice and zest"}, {aisle:"Spices", item:"Oregano, paprika, cumin", qty:"as needed"}], prep:"Marinate 4–6 hours or overnight.", instructions: "1. Whisk marinade and marinate steak.\n2. Grill to desired doneness. Serve with tzatziki." },
               { id: "friedrice", name: "Carnivore Fried Rice", ingredients: [{aisle:"Meat", item:"Chicken tenders", qty:"3 lbs"}, {aisle:"Dairy", item:"Eggs", qty:"12"}, {aisle:"Produce", item:"Green onions", qty:"as needed"}, {aisle:"Condiments", item:"Soy sauce", qty:"to taste"}], prep:"Cook chicken then scramble eggs in same pan.", instructions: "1. Cook chicken in bacon grease with garlic.\n2. Remove and scramble eggs. Combine and season." },
-              { id: "bbqchickenpizza", name: "BBQ Chicken Pizza", ingredients: [{aisle:"Meat", item:"Chicken", qty:"as needed"}, {aisle:"Meat", item:"Bacon", qty:"as needed"}, {aisle:"Meat / Cheese", item:"Cheddar & Italian blend", qty:"as needed"}, {aisle:"Produce", item:"Green onion", qty:"as needed"}], prep:"Make crust and top.", instructions: "Build on carnivore flatbread or chaffle base. Top with chicken, bacon, cheese, and green onion. Bake until melted." }
+              { id: "bbqchickenpizza", name: "BBQ Chicken Pizza", ingredients: [{aisle:"Meat", item:"Chicken", qty:"as needed"}, {aisle:"Meat", item:"Bacon", qty:"as needed"}, {aisle:"Meat / Cheese", item:"Cheddar & Italian blend", qty:"as needed"}, {aisle:"Produce", item:"Green onion", qty:"as needed"}], prep:"Make crust and top.", instructions: "Build on carnivore flatbread or chaffle base. Top with chicken, bacon, cheese, and green onion. Bake until melted." },
+              { id: "breakfasttaco", name: "Breakfast Taco Bowl", ingredients: [{aisle:"Meat", item:"Ground beef or steak", qty:"as needed"}, {aisle:"Meat / Cheese", item:"Cheddar", qty:"as needed"}, {aisle:"Dairy", item:"Eggs", qty:"as needed"}, {aisle:"Dairy", item:"Sour cream", qty:"as needed"}], prep:"Cook meat and eggs.", instructions: "Cook seasoned meat and eggs. Serve in a bowl with cheese and sour cream." }
             ]
           },
           sides: {
             name: "Sides",
             recipes: [
               { id: "carn-eggs", name: "Scrambled Eggs", ingredients: [{aisle:"Dairy", item:"Eggs", qty:"6"}, {aisle:"Dairy", item:"Butter", qty:"2 tbsp"}], prep:"Scramble in butter.", instructions: "Scramble eggs in butter until just set." },
-              { id: "breakfasttaco", name: "Breakfast Taco Bowl", ingredients: [{aisle:"Meat", item:"Ground beef or steak", qty:"as needed"}, {aisle:"Meat / Cheese", item:"Cheddar", qty:"as needed"}, {aisle:"Dairy", item:"Eggs", qty:"as needed"}, {aisle:"Dairy", item:"Sour cream", qty:"as needed"}], prep:"Cook meat and eggs.", instructions: "Cook seasoned meat and eggs. Serve in a bowl with cheese and sour cream." },
               { id: "jalapenobreadsticks", name: "Jalapeno and Bacon Breadsticks", ingredients: [{aisle:"Meat / Cheese", item:"Mozzarella", qty:"2 cups"}, {aisle:"Meat / Cheese", item:"Parmesan", qty:"1/2 cup"}, {aisle:"Dairy", item:"Eggs", qty:"2"}, {aisle:"Meat", item:"Bacon", qty:"cooked and chopped"}, {aisle:"Produce", item:"Jalapeno", qty:"optional"}], prep:"Mix and bake flat.", instructions: "1. Mix cheeses, eggs, bacon, and optional jalapeno.\n2. Press on baking sheet and bake at 350°F for 20 min." },
-              { id: "frencheggs", name: "French Eggs", ingredients: [{aisle:"Dairy", item:"Eggs", qty:"as needed"}, {aisle:"Meat / Cheese", item:"Parmesan", qty:"as needed"}, {aisle:"Dairy", item:"Heavy cream", qty:"1 tbsp per egg"}], prep:"Cook in waffle iron.", instructions: "Layer parmesan, egg, and cream in a buttered waffle iron. Cook until set and golden." }
+              { id: "frencheggs", name: "French Eggs", ingredients: [{aisle:"Dairy", item:"Eggs", qty:"as needed"}, {aisle:"Meat / Cheese", item:"Parmesan", qty:"as needed"}, {aisle:"Dairy", item:"Heavy cream", qty:"1 tbsp per egg"}], prep:"Cook in waffle iron.", instructions: "Layer parmesan, egg, and cream in a buttered waffle iron. Cook until set and golden." },
+              { id: "carn-bacon", name: "Crispy Bacon", ingredients: [{aisle:"Meat", item:"Bacon", qty:"as needed"}], prep:"Bake or pan-fry until crisp.", instructions: "Cook bacon until crispy. Drain on paper towels." },
+              { id: "carn-cheese", name: "Cheese Crisps", ingredients: [{aisle:"Meat / Cheese", item:"Shredded cheese", qty:"as needed"}], prep:"Bake until crisp.", instructions: "Spoon cheese onto a lined baking sheet and bake at 400°F until golden and crisp." }
             ]
           },
           desserts: {
